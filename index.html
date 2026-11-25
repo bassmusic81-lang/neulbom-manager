@@ -2641,6 +2641,7 @@ function renderCourseView(){
               ${prog.grade?`<span style="background:#FFF3E0;color:#E65100;border-radius:4px;padding:1px 6px;font-size:9px;font-weight:700;">${prog.grade}</span>`:''}
             </div>
             <div style="font-size:10px;color:var(--muted);margin-top:3px;">📍 ${prog.place}</div>
+            ${prog.note?`<div style="font-size:9.5px;color:#E8590C;font-weight:800;margin-top:2px;">⚠ ${prog.note}</div>`:''}
             <div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;">${dayBadges}</div>
           </div>
           ${roster.length?`<div style="background:#1565C022;color:#1565C0;border-radius:8px;padding:3px 8px;font-size:10px;font-weight:800;flex-shrink:0;">${roster.length}명</div>`:''}
@@ -3058,7 +3059,7 @@ const AFTER_SCHOOL = [
   {no:5,  name:"바이올린",   days:["금"],           timeA:"14:00~14:40", timeB:"14:50~15:30", material:"교재비 12,000원",           place:"본동 3층 다목적실", teacher:"이가은"},
   {no:6,  name:"칼라클레이", days:["목"],           timeA:"14:00~14:40", timeB:"14:50~15:30", material:"1회 재료비 4,000원",        place:"3동 1층 과학실 2", teacher:"송현주"},
   {no:7,  name:"도자공예",   days:["금"],           timeA:"14:00~14:40", timeB:"14:50~15:30", material:"1회 재료비 6,000원",        place:"3동 1층 과학실 2", teacher:"최대성"},
-  {no:8,  name:"방송댄스",   days:["화","목"],      timeA:"15:30~16:10", timeB:"16:20~17:00", material:"실내화, 편안한 복장",       place:"3동 2층 나리실", teacher:"이다영"},
+  {no:8,  name:"방송댄스",   days:["화","목"],      timeA:"15:30~16:10", timeB:"16:20~17:00", material:"실내화, 편안한 복장",       place:"3동 2층 나리실", teacher:"이다영", note:"12/24(목) 2동 2층 다목적강당 (유치원 행사)"},
   {no:9,  name:"음악줄넘기", days:["월","목","금"], timeA:"14:00~14:40", timeB:"14:50~15:30", material:"줄넘기, 운동화",            place:"슬기관 2", teacher:"김권일"},
   {no:10, name:"배드민턴",   days:["수","목","금"], timeA:"14:00~14:40", timeB:"14:50~15:30", material:"라켓, 운동화",              place:"슬기관 1", teacher:"권순규"},
   {no:11, name:"로봇과학",   days:["월"],           timeA:"14:00~14:40", timeB:"14:50~15:30", material:"재료비 99,000원",           place:"1동 1층 영어체험실", teacher:"김소영"},
@@ -4272,6 +4273,22 @@ function renderTimetable(){
               });
             }
           }
+          if(_thuKey==='2026-12-24'){
+            // 12/24(목) 유치원 행사로 나리실 양보 → 방송댄스 2동 2층 다목적강당
+            const _td2 = _c.match(/<td[^>]*>[\s\S]*?<\/td>/g)||[];
+            if(_td2.length===15){
+              [3,8,13].forEach(ix=>{
+                const cell=_td2[ix];
+                if(cell && cell.indexOf('방송댄스')>=0){
+                  const rep = cell.replace('📍나리실','📍다목적강당')
+                    .replace('3동 2층 나리실','2동 2층 다목적강당')
+                    .replace('border:1.5px solid #fff','border:2.5px dashed #E8590C')
+                    .replace('</div></td>','</div><div style="font-size:8px;color:#E8590C;font-weight:900;margin-top:1px;">📍 12/24 장소 변경</div></td>');
+                  _c = _c.replace(cell, rep);
+                }
+              });
+            }
+          }
           const _friKey = key(dts[4]);
           if(_friKey==='2026-10-02'){
             const _fr = _c.match(/<td[^>]*>[\s\S]*?<\/td>/g)||[];
@@ -4369,6 +4386,17 @@ function buildMcTimetable(){
               <span style="font-weight:800;font-size:8px;line-height:1.2">창의코딩</span>
               <span style="font-size:6px;color:#E8590C;font-weight:900">🔄 오카리나 휴강 대체</span>
               <span style="font-size:6px;opacity:0.75">📍컴퓨터실</span>
+            </div></td>`;
+        }
+        // 12/24(목) 방송댄스 장소 변경 (나리실 → 2동 2층 다목적강당, 유치원 행사)
+        if(dk==='2026-12-24' && subj==='방송댄스'){
+          const cc=gc('방송댄스');
+          return `<td style="padding:3px 2px;text-align:center">
+            <div onclick="showSubjDetail('방송댄스','${d}','${realKey||skey}')"
+              style="background:${cc}20;color:${cc};border:2px dashed #E8590C;border-radius:7px;padding:4px 3px;cursor:pointer;min-height:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px">
+              <span style="font-weight:800;font-size:8px;line-height:1.2">방송댄스</span>
+              <span style="font-size:6px;color:#E8590C;font-weight:900">📍 12/24 장소 변경</span>
+              <span style="font-size:6px;opacity:0.75">📍다목적강당</span>
             </div></td>`;
         }
         if(!subj) return `<td style="padding:3px 2px;text-align:center"><div style="background:#F5F5F5;border-radius:6px;padding:6px 3px;font-size:8px;color:#CCC;min-height:32px;display:flex;align-items:center;justify-content:center">—</div></td>`;
