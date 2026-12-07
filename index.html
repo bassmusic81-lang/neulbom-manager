@@ -584,6 +584,7 @@ const INCIDENTS = [
   {seq:48,date:"12/14(월)~",subject:"수강 형태 변경",student:"1-4 윤하람",content:"12/14(월)부터 맞춤형 1교시만 월~금 모두 수강 (이전: 수요일 1교시만)",action:"세 앱 수강 형태 날짜별 변경(SEM2_ENROLL_CHANGES) 등록 · 12/14부터 출결 안내 중도 귀가(1교시 후) 명단에 포함",tag:"📌 수강 변경"},
   {seq:49,date:"12/14(월)~",subject:"수강 형태 변경",student:"1-3 이산",content:"12/14(월)부터 맞춤형 1·2교시 모두 참여 (이전: 수요일 1·2교시, 그 외 요일 1교시)",action:"세 앱 수강 형태 날짜별 변경 등록 · 12/14부터 출결 안내 중도 귀가 명단에서 제외",tag:"📌 수강 변경"},
   {seq:50,date:"12/29(화)~12/31(목)",subject:"안전시니어 미출근",student:"안전시니어 전원",content:"12/29(화)·12/30(수)·12/31(목) 안전시니어 출근하지 않음 (12/31은 종업식으로 늘봄 미운영)",action:"12/29·12/30 맞춤형 학생 이동·하교 지도 늘봄지원실 대체 · 안전시니어 출근 캘린더 12월 반영",tag:"📌 인력"},
+  {seq:51,date:"12/22(화)",subject:"창의코딩 → 영어야놀자 대체",student:"2-3(1교시)·2-2(2교시)",content:"12/22(화) 맞춤형 창의코딩 수업 휴강 → 영어야놀자로 대체 운영\n· 1교시 13:10~13:50 2-3 (40분 앞당김 기간)\n· 2교시 14:00~14:40 2-2\n· 장소 본동 2층 컴퓨터실 → 1동 1층 영어체험실 (권효주 강사)\n· 로봇과학 A·B반 수강생은 변동 없음",action:"앱 3종 시간표·공지 반영",tag:"🔄 휴강 대체"},
 ];
 
 // ── 출석 DB (구글폼 신청 데이터) ──
@@ -4285,6 +4286,7 @@ function renderTimetable(){
     ${STATE_TT_WEEK===1?`<div style="margin:10px 12px 0;background:#FFF4EC;border:2px solid #E8590C;border-radius:10px;padding:9px 13px;font-size:12px;color:#7A3A00;line-height:1.8;">🎵 <b>이번 주 특이사항</b><br>8/27(목) 오카리나 강사 개인 사정으로 휴강 → <b>창의코딩 대체</b> (1교시 2-1·2-4 / 2교시 1-2·1-4, 📍본동 2층 컴퓨터실)</div>`:''}
     ${STATE_TT_WEEK===0?`<div style="margin:10px 12px 0;background:#FFF4EC;border:2px solid #E8590C;border-radius:10px;padding:9px 13px;font-size:12px;color:#7A3A00;line-height:1.8;">🏫 <b>개강주 특이사항</b><br>⏰ 2학년 8/20(목)·8/21(금) 4교시 — 맞춤형 1교시 13:10~13:50 · 2교시 14:00~14:40 · <b>하교 14:40</b> (8/24부터 정상)<br>🚨 14:00~14:20 공습대피 훈련 (복도 대피)<br>🎵 8/20 오카리나 휴강 → 영어야놀자 대체 · 8/20 2-2 [방송댄스→영어회화(합반)] · 8/21 2-2 2교시 창의활동(교실)</div>`:''}
     ${dts.some(d=>isEarlyDate(key(d)))?earlyBannerHtml():''}
+    ${key(dts[1])==='2026-12-22'?`<div style="margin:10px 12px 0;background:#FFF4EC;border:2px solid #E8590C;border-radius:10px;padding:9px 13px;font-size:12px;color:#7A3A00;line-height:1.8;">💻 <b>이번 주 특이사항</b><br>12/22(화) 창의코딩 휴강 → <b>영어야놀자 대체</b> (1교시 13:10~13:50 2-3 / 2교시 14:00~14:40 2-2, 📍1동 1층 영어체험실 · 권효주 강사)<br>※ 로봇과학 A·B반 수강생은 평소대로 2동 1층 전담교실 1</div>`:''}
     ${key(dts[0])==='2026-12-07'?`<div style="margin:10px 12px 0;background:#F3ECFB;border:1.5px dashed #8E6BBF;border-radius:10px;padding:8px 13px;font-size:12px;color:#4A2E7A;line-height:1.7;">🎬 <b>12/7~12/11 2학년 특별활동</b> — 맞춤형 수강 2학년은 월·화·목·금 13:10~13:50 특별활동(영화감상) 후 1교시 이동</div>`:''}
     <div style="margin:10px 12px 0;background:#EAF6FB;border:1.5px solid #A8D4E8;border-radius:10px;padding:7px 13px;font-size:11.5px;color:#0E4C5F;">🌧 금요일 놀이체육은 <b>우천 시 본동 3층 복지실</b>에서 수업합니다.</div>
     ${STATE_TT_WEEK===19?`<div style="margin:10px 12px 0;background:#EAF3FB;border:1.5px dashed #7FA8D0;border-radius:10px;padding:8px 13px;font-size:12px;color:#1F3864;line-height:1.6;">⛄ <b>1/4(월)부터 겨울방학 맞춤형 시간표</b>대로 운영</div>`:''}
@@ -4327,6 +4329,23 @@ function renderTimetable(){
                   const rep = isP1
                     ? cell.replace(/창의코딩/g,'보드게임').replace('📍컴퓨터실','📍영어체험실').replace('본동 2층 컴퓨터실','1동 1층 영어체험실').replace('border:1.5px solid #fff','border:2.5px dashed #E8590C').replace('</div></td>','</div><div style="font-size:8px;color:#E8590C;font-weight:900;margin-top:1px;">🔄 창의코딩 휴강 대체</div></td>')
                     : cell.replace(/창의코딩/g,'창의활동').replace('📍컴퓨터실','📍2-2 교실').replace('본동 2층 컴퓨터실','2-2 교실 · 담임 지도').replace('border:1.5px solid #fff','border:2.5px dashed #E8590C').replace('</div></td>','</div><div style="font-size:8px;color:#E8590C;font-weight:900;margin-top:1px;">🔄 창의코딩 휴강 대체(담임)</div></td>');
+                  _c = _c.replace(cell, rep);
+                }
+              });
+            }
+          }
+          // 12/22(화) 창의코딩 휴강 → 영어야놀자 대체 (1교시 2-3 · 2교시 2-2, 1동 1층 영어체험실)
+          if(_tueKey==='2026-12-22'){
+            const _t22 = _c.match(/<td[^>]*>[\s\S]*?<\/td>/g)||[];
+            if(_t22.length===15){
+              [1,6,11].forEach(ix=>{
+                const cell=_t22[ix];
+                if(cell && cell.indexOf('창의코딩')>=0){
+                  const rep = cell.replace(/창의코딩/g,'영어야놀자')
+                    .replace('background:#D9F2F0','background:#DCEBFB').replace(/#0E7A72/g,'#1B5FA8')
+                    .replace('📍본동 2층 컴퓨터실','📍영어체험실').replace('📍컴퓨터실','📍영어체험실')
+                    .replace('border:1.5px solid #fff','border:2.5px dashed #E8590C')
+                    .replace(/<\/div><\/td>$/,'</div><div style="font-size:8px;color:#E8590C;font-weight:900;margin-top:1px;">🔄 창의코딩 휴강 대체</div></td>');
                   _c = _c.replace(cell, rep);
                 }
               });
@@ -4488,6 +4507,17 @@ function buildMcTimetable(){
               <span style="font-weight:800;font-size:8px;line-height:1.2">창의코딩</span>
               <span style="font-size:6px;color:#E8590C;font-weight:900">🔄 오카리나 휴강 대체</span>
               <span style="font-size:6px;opacity:0.75">📍컴퓨터실</span>
+            </div></td>`;
+        }
+        // 12/22(화) 창의코딩 휴강 → 영어야놀자 대체 (1동 1층 영어체험실)
+        if(dk==='2026-12-22' && subj==='창의코딩'){
+          const cc=gc('영어야놀자');
+          return `<td style="padding:3px 2px;text-align:center">
+            <div onclick="showSubjDetail('영어야놀자','${d}','${realKey||skey}')"
+              style="background:${cc}20;color:${cc};border:2px dashed #E8590C;border-radius:7px;padding:4px 3px;cursor:pointer;min-height:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px">
+              <span style="font-weight:800;font-size:8px;line-height:1.2">영어야놀자</span>
+              <span style="font-size:6px;color:#E8590C;font-weight:900">🔄 창의코딩 휴강 대체</span>
+              <span style="font-size:6px;opacity:0.75">📍영어체험실</span>
             </div></td>`;
         }
         // 12/24(목) 방송댄스 장소 변경 (나리실 → 2동 2층 다목적강당, 유치원 행사)

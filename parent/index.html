@@ -448,6 +448,9 @@ const SCHEDULE_OVERRIDES_BY_DATE = [
   { date:"2026-10-16", clsKey:"2-2", day:"금", slot:"s2", oldSubj:"영어야놀자", newSubj:"창의코딩(대체)", place:"본동 2층 컴퓨터실", reason:"영어야놀자 휴강" },
   { date:"2026-10-16", clsKey:"2-1", day:"금", slot:"s3", oldSubj:"영어야놀자", newSubj:"창의코딩(대체)", place:"본동 2층 컴퓨터실", reason:"영어야놀자 휴강" },
   { date:"2026-10-16", clsKey:"2-4", day:"금", slot:"s3", oldSubj:"영어야놀자", newSubj:"창의코딩(대체)", place:"본동 2층 컴퓨터실", reason:"영어야놀자 휴강" },
+  // 2026-12-22 (화) 창의코딩 휴강 → 영어야놀자 대체 (같은 시간 로봇과학 수강생은 변동 없음 → subjOnly)
+  { date:"2026-12-22", clsKey:"2-3", day:"화", slot:"s2", oldSubj:"창의코딩", newSubj:"영어야놀자(대체)", place:"1동 1층 영어체험실", reason:"창의코딩 휴강", subjOnly:true },
+  { date:"2026-12-22", clsKey:"2-2", day:"화", slot:"s3", oldSubj:"창의코딩", newSubj:"영어야놀자(대체)", place:"1동 1층 영어체험실", reason:"창의코딩 휴강", subjOnly:true },
 ];
 
 // ─── 12/14(월)~12/30(수): 1·2학년 4교시 운영 → 맞춤형 40분 앞당김 (매일 1교시 13:10~13:50 · 2교시 14:00~14:40) ───
@@ -485,8 +488,9 @@ function getJulyTime(dateKey, grade, day, session, time){
 }
 
 // 일자별 한시적 변경 조회
-function getDateOverride(clsKey, day, slot, dateKey){
+function getDateOverride(clsKey, day, slot, dateKey, subj){
   for(const ov of SCHEDULE_OVERRIDES_BY_DATE){
+    if(ov.subjOnly && subj && ov.oldSubj!==subj) continue;
     if(ov.date===dateKey && ov.clsKey===clsKey && ov.day===day && ov.slot===slot) return ov;
   }
   return null;
@@ -1415,6 +1419,7 @@ function getMonthlyThemeInfo(dateObj){
 }
 
 const NOTICES = [
+  {date:"2026-12-07", onlyGrade:2, title:"💻 [12/22] 창의코딩 휴강 → 영어야놀자 대체 안내", body:"12월 22일(화) 창의코딩 수업이 휴강되어 영어야놀자 수업으로 대체 운영합니다.\n\n· 1교시(13:10~13:50) 2-3반 창의코딩 수강생\n· 2교시(14:00~14:40) 2-2반 창의코딩 수강생\n· 장소: 1동 1층 영어체험실 (평소 컴퓨터실 아님)\n· 강사: 권효주 선생님\n\n※ 같은 시간 로봇과학 수강생은 평소대로 수업합니다.\n※ 12/14~12/30 40분 앞당김 기간이라 하교 시각은 1교시 13:50 · 2교시 14:40입니다.\n교실이 바뀌므로 자녀에게 한 번 더 일러 주시기 바랍니다.\n\n· 문의: 늘봄지원실 033-571-5300", important:true},
   {date:"2026-12-07", title:"⏰ [12/14~12/30] 맞춤형 수업 시간 40분 앞당김 안내", body:"12월 14일(월)부터 1·2학년이 4교시까지만 수업함에 따라 맞춤형 프로그램 시작 시간을 40분 앞당깁니다.\n\n■ 기간: 12. 14.(월) ~ 12. 30.(수)\n■ 시간: 1교시 13:10~13:50 · 2교시 14:00~14:40 (월~금 같음)\n■ 하교: 2교시까지 참여 14:40 · 1교시만 참여 13:50\n\n※ 수요일은 지금과 같습니다.\n※ 강좌와 수업 장소는 그대로입니다.\n※ 학원 차량·보호자 마중 시간을 40분 앞당겨 주세요.\n\n시간표 탭에서 12/14 주부터 바뀐 시간을 확인할 수 있습니다.\n\n· 문의: 늘봄지원실 033-571-5300", important:true},
   {date:"2026-12-07", onlyGrade:2, title:"🎬 [12/7~12/11] 2학년 맞춤형 수업 전 특별활동 안내", body:"12월 7일(월)부터 맞춤형 프로그램을 수강하는 2학년 학생은 수업 전에 특별활동(영화감상) 시간을 갖습니다.\n\n■ 요일·시간: 월·화·목·금 13:10~13:50\n■ 이후: 특별활동을 마치고 맞춤형 1교시(13:50~14:30) 수업 장소로 이동합니다.\n■ 수요일: 평소대로 13:10에 맞춤형 1교시를 시작합니다.\n■ 기간: 12/11(금)까지 — 12/14(월)부터는 맞춤형이 13:10에 시작합니다.\n\n※ 이번 주 맞춤형 수업 시간과 하교 시각은 평소와 같습니다.\n\n· 문의: 늘봄지원실 033-571-5300", important:true},
   {date:"2026-12-01", title:"⛄ [1/4~2/12] 겨울방학 맞춤형 프로그램 운영 안내", body:"겨울방학 맞춤형 프로그램을 아래와 같이 운영합니다.\n\n■ 기간: 2027. 1. 4.(월) ~ 2. 12.(금) · 28일\n  (2/8(월) 설 연휴, 2/9(화) 대체공휴일 미운영)\n■ 시간: 1교시 09:10~09:50 · 2교시 10:00~10:40\n■ 편성: 5개 코스 (코스 추첨 없음)\n  A 1-1·1-3 / B 1-2·1-4 / C 2-1·2-4 / D 2-3·2-2 / E 돌봄1·2반\n■ 강좌·장소: 2학기와 같은 요일의 강좌·장소 (코스별 강좌는 시간표 탭 확인)\n■ 돌봄교실(E코스): 매일 돌봄1반 1교시 · 돌봄2반 2교시 각 돌봄교실에서 맞춤형, 나머지 시간 돌봄\n■ 휴강 강좌: 발레(월) · 창의코딩(화)\n\n아침 9시 10분까지 1교시 수업 장소로 등교해 주세요.\n시간표 탭에서 우리 아이 방학 시간표를 확인할 수 있습니다.\n\n· 문의: 늘봄지원실 033-571-5300", important:true},
@@ -2856,7 +2861,7 @@ function renderTimetableSemester(){
         else slotKey = sessionN==='1'?'s2':sessionN==='2'?'s3':null;
       }
       // 일자별 한시적 변경 우선 적용
-      const ovD = slotKey ? getDateOverride(s.clsKey, day, slotKey, key) : null;
+      const ovD = slotKey ? getDateOverride(s.clsKey, day, slotKey, key, item.subj) : null;
       // 영구 변경 적용
       const displaySubj = ovD ? ovD.newSubj : getDisplaySubj(s.clsKey, day, item.subj, key);
       const color = gc2(displaySubj);

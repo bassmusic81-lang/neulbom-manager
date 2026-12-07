@@ -492,6 +492,7 @@ const DAYS=["월","화","수","목","금"];
 const MASTER_PIN="0600";
 const NO_CLASS=new Set(["2026-03-01","2026-03-02","2026-05-01","2026-05-04","2026-05-05","2026-05-25","2026-06-03","2026-06-07","2026-07-17"]);
 const NOTICES=[
+  {id:118,date:"2026-12-07",title:"💻 [12/22] 창의코딩 휴강 → 영어야놀자 대체",important:true,content:"12월 22일(화) 창의코딩 수업이 휴강되어 영어야놀자 수업으로 대체 운영합니다.\n\n· 1교시 (13:10~13:50) 2-3 창의코딩 수강생\n· 2교시 (14:00~14:40) 2-2 창의코딩 수강생\n· 장소: 본동 2층 컴퓨터실 → 1동 1층 영어체험실\n· 담당: 권효주 선생님 (영어야놀자)\n\n※ 40분 앞당김 기간(12/14~12/30) 시간입니다.\n※ 같은 시간 로봇과학 A·B반은 평소대로 2동 1층 전담교실 1에서 수업합니다.\n※ 이기백 선생님(창의코딩)은 이날 수업이 없습니다."},
   {id:117,date:"2026-12-07",title:"⏰ [12/14~12/30] 맞춤형 수업 시간 40분 앞당김",important:true,content:"12월 14일(월)부터 1·2학년이 4교시까지만 수업함에 따라 맞춤형 시작 시간을 40분 앞당깁니다.\n\n· 기간: 12/14(월) ~ 12/30(수)\n· 시간: 1교시 13:10~13:50 · 2교시 14:00~14:40 (월~금 같음, 수요일은 지금과 동일)\n· 강좌·수업 장소·수강 명단은 그대로입니다.\n\n앞당긴 시간에 수업 시작이 어려우신 강사님은 늘봄지원실로 따로 연락 주세요.\n시간표 탭에서 12/14 주부터 바뀐 시간을 확인할 수 있습니다.\n\n문의: 늘봄지원실 033-571-5300"},
   {id:116,date:"2026-12-07",title:"🎬 [12/7~12/11] 2학년 맞춤형 수업 전 특별활동 (월·화·목·금 13:10~13:50)",important:true,content:"12월 7일(월)부터 맞춤형을 수강하는 2학년 학생들은 월·화·목·금 13:10~13:50에 특별활동(영화감상)을 한 뒤 맞춤형 1교시 수업 장소로 이동합니다.\n\n· 2학년 1교시(13:50~14:30) 수업은 학생들이 특별활동을 마치고 오므로 도착이 조금 늦을 수 있습니다.\n· 수요일은 평소대로 13:10에 1교시를 시작합니다.\n· 12/11(금)까지 — 12/14(월)부터는 맞춤형이 13:10에 시작합니다.\n\n문의: 늘봄지원실 033-571-5300"},
   {id:115,date:"2026-12-01",title:"⛄ [1/4~2/12] 겨울방학 맞춤형 시간표 안내",important:true,content:"겨울방학 맞춤형 프로그램을 2027. 1. 4.(월) ~ 2. 12.(금) 운영합니다. (2/8·2/9 설 연휴 휴강)\n\n· 시간: 1교시 09:10~09:50 · 2교시 10:00~10:40\n· 편성: A~E 5개 코스 — A 1-1·1-3 / B 1-2·1-4 / C 2-1·2-4 / D 2-3·2-2 / E 돌봄1·2반\n· 강사는 2학기와 같은 요일·장소에서 1·2교시 출강 (발레·창의코딩 휴강)\n· E코스(돌봄교실): 매일 1교시 돌봄1반(돌봄교실 1) · 2교시 돌봄2반(돌봄교실 2)\n  월 그림책놀이 · 화 칼라클레이 · 수 종이접기 · 목 영어회화 · 금 창의미술\n· 1/13(수) 보드게임 휴강 → A코스 1교시·B코스 2교시 종이접기 대체\n· 3~6학년 방과후도 같은 기간 오전(09:10~)에 운영됩니다.\n\n홈 메뉴의 '겨울방학 시간표'에서 코스별 시간표·명단을 확인해 주세요."},
@@ -1480,6 +1481,19 @@ function renderTimetable_inner(){
         const jr=getSessRoster('영어회화','목');
         if(jr.s1.length){
           return `<td style="border:2px dashed #E8590C;background:#FFF4EC;border-radius:9px;padding:7px 3px;text-align:center;vertical-align:middle;"><b style="font-size:12px;color:#0B5CAD;display:block;">2-2</b><div style="font-size:9.5px;color:#0B5CAD;font-weight:800;">${jr.s1.length}명</div><div style="font-size:8px;font-weight:900;color:#C0392B;">⏰ 13:50~14:30</div><div style="font-size:7.5px;color:#E8590C;font-weight:900;">🔄 영어회화 휴강 대체</div><div style="font-size:8px;color:#6E5A45;font-weight:700;">📍슬기관2 (체육관 옆)</div></td>`;
+        }
+      }
+    }
+    // ══ 12/22(화) 창의코딩 휴강 → 영어야놀자 대체 (1교시 2-3 · 2교시 2-2, 40분 앞당김 기간) ══
+    if(_key(_dts[1])==='2026-12-22' && day==='화' && !dayOff[day]){
+      if(subj==='창의코딩'){
+        return `<td style="border:2px dashed #E8590C;background:#FFF4EC;border-radius:9px;padding:7px 3px;text-align:center;vertical-align:middle;"><div style="font-size:11px;font-weight:900;color:#A33208;">휴강</div><div style="font-size:8px;color:#7A3A00;font-weight:700;margin-top:2px;">영어야놀자 대체 (12/22)</div></td>`;
+      }
+      if(subj==='영어야놀자'){
+        const cr=getSessRoster('창의코딩','화');
+        const it5 = sessKey==='s1' ? {grp:'2-3', cnt:cr.s1.length, t:'13:10~13:50'} : {grp:'2-2', cnt:cr.s2.length, t:'14:00~14:40'};
+        if(it5.cnt){
+          return `<td style="border:2px dashed #E8590C;background:#FFF4EC;border-radius:9px;padding:7px 3px;text-align:center;vertical-align:middle;"><b style="font-size:12px;color:#0B5CAD;display:block;">${it5.grp}</b><div style="font-size:9.5px;color:#0B5CAD;font-weight:800;">${it5.cnt}명</div><div style="font-size:8px;font-weight:900;color:#C0392B;">⏰ ${it5.t}</div><div style="font-size:7.5px;color:#E8590C;font-weight:900;">🔄 창의코딩 휴강 대체</div><div style="font-size:8px;color:#6E5A45;font-weight:700;">📍1동 1층 영어체험실</div></td>`;
         }
       }
     }
