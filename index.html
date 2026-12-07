@@ -567,6 +567,8 @@ const INCIDENTS = [
   {seq:42,date:"12/1(화)~",subject:"수강 형태 변경",student:"2-3 김하윤 / 2-3 김지유",content:"김하윤: 12/1(화)부터 맞춤형 미참여 (월~금 1·2교시 모두)\n김지유: 월~목 1교시만 참여, 금요일 1·2교시 참여 (종전: 월요일 미참여)",action:"앱 3종 수강 모드 반영(NONE · P1_FRI2 신설), 강사 전파",tag:"📌 수강 변경"},
   {seq:43,date:"12/2(수)~12/30(수)",subject:"수강 형태 변경",student:"2-1 김재준",content:"화·목: 1·2교시 모두 참여 / 월·수·금: 1·2교시 미참여 (종전: 월·화·목·금 1교시만, 수 1·2교시)",action:"앱 3종 수강 모드 반영(TUTH 신설), 강사 전파",tag:"📌 수강 변경"},
   {seq:44,date:"12/8(화)~12/11(금)",subject:"결석(가족여행)",student:"1-4 백창훈",content:"가족 여행으로 12/8(화)~12/11(금) 맞춤형 1·2교시 미참여",action:"일일 출결 안내에 결석 반영, 강사 전파 (화 로봇과학A·B 포함)",tag:"📌 결석 예정"},
+  {seq:45,date:"12/7(월)~12/11(금)",subject:"2학년 맞춤형 전 특별활동(영화감상)",student:"2학년 맞춤형 수강생",content:"12/7부터 2학년 맞춤형 수강생은 월·화·목·금 13:10~13:50 특별활동(영화감상) 후 맞춤형 1교시(13:50) 수강",action:"학부모·강사 앱 공지 등록",tag:"📌 운영 변경"},
+  {seq:46,date:"12/14(월)~12/30(수)",subject:"맞춤형 40분 앞당김",student:"1·2학년 맞춤형 수강생",content:"1·2학년 4교시 운영에 따라 맞춤형 시작 시간 40분 앞당김 — 매일 1교시 13:10~13:50 · 2교시 14:00~14:40 · 하교 14:40",action:"학부모·강사·관리자 앱 시간표·출석부·공지 반영, 강사 문자 안내(불가 시 개별 연락)",tag:"📌 운영 변경"},
 ];
 
 // ── 출석 DB (구글폼 신청 데이터) ──
@@ -1519,6 +1521,7 @@ function renderHome(){
     {icon:"⚠️",label:"특이사항",sub:"메모·민원·연락 기록",screen:"notes",color:"#C00000"},
     {icon:"⛄",label:"겨울방학 맞춤형 운영",sub:"1/4~2/12 · 코스별 시간표·명단 (92명)",screen:"summer",onclick:"openSummer()",wide:true,color:"#2B6CB0"},
     {icon:"🦺",label:"안전시니어 출근 캘린더",sub:"9월 근무·교육·휴무 일정",screen:"senior",onclick:"openSenior()",wide:true,color:"#7B5E00"},
+    {icon:"🤝",label:"늘봄허브 프로그램 신청",sub:"출강 강사 프로그램 신청 체크 (외부 강사 20명)",screen:"hub",onclick:"openHub()",wide:true,color:"#0F766E"},
     {icon:"🩺",label:"요보호자 관리카드",sub:"전학년 보건 정보 (비밀번호 열람)",screen:"health",onclick:"openHealthAll()",wide:true,color:"#B03030"},
     {icon:"📅",label:"학사일정",sub:"1학기 주요 행사·공휴일",screen:"calendar",color:"#2C5F2E"}
   ];
@@ -1606,6 +1609,7 @@ function renderHome(){
     <!-- 일기예보 -->
     <div style="padding:12px 16px 0;">
       <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px;">🌤 오늘의 날씨</div>
+      ${(function(){const d=new Date();const tk=_ymd(d);return (tk>='2026-12-07'&&tk<=EARLY_TO)?earlyBannerHtml('0 0 12px'):'';})()}
       <div id="weather-card" style="background:#fff;border-radius:14px;padding:14px 16px;
         box-shadow:0 1px 5px rgba(0,0,0,0.07);display:flex;align-items:center;gap:12px;">
         <div style="color:#aaa;font-size:13px;">날씨 불러오는 중…</div>
@@ -2592,9 +2596,10 @@ function renderCourseView(){
           const time={s1:day==='월'||day==='수'?'13:10~13:50':'13:50~14:30',
                       s2:day==='수'?'14:00~14:40':day==='월'?'14:00~14:40':'14:40~15:20',
                       s3:'14:40~15:20'}[slot]||'';
+          const time2=isEarlyDay(day)?(i===0?'13:10~13:50':'14:00~14:40'):time;   // 12/14~12/30
           if(!courseMap[p]) courseMap[p]={color:gc(p),sessions:[]};
           let sess=courseMap[p].sessions.find(x=>x.day===day&&x.slot===slot);
-          if(!sess){sess={day,slot,time,classes:[]};courseMap[p].sessions.push(sess);}
+          if(!sess){sess={day,slot,time:time2,classes:[]};courseMap[p].sessions.push(sess);}
           if(!sess.classes.includes(k)) sess.classes.push(k);
         });
       });
@@ -2743,6 +2748,7 @@ function renderAttendance(){
 
   function addToSession(subj, timeLabel, order, stu) {
     if(!subj || subj==='—') return;
+    if(isEarlyDay(currentDay)) timeLabel = earlyLabel(timeLabel);   // 12/14~12/30 40분 앞당김
     // 복합과목(+) 분리
     const parts = subj.includes('+') ? subj.split('+') : [subj];
     parts.forEach(p => {
@@ -3114,6 +3120,17 @@ const AFTER_SCHOOL = [
   {no:21, name:"컴퓨터(OA자격 B)", days:["화","목"], timeA:"15:00~16:00", timeB:"", material:"수익자 부담(민간위탁)", grade:"5~6학년 (4명)", place:"1동 1층 컴퓨터실", teacher:"김나래"},
 ];
 
+// ─── 12/14(월)~12/30(수): 1·2학년 4교시 운영 → 맞춤형 40분 앞당김 (매일 1교시 13:10~13:50 · 2교시 14:00~14:40) ───
+const EARLY_FROM='2026-12-14', EARLY_TO='2026-12-30';
+function isEarlyDate(dk){ return !!dk && dk>=EARLY_FROM && dk<=EARLY_TO; }
+function _ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function curWeekMon(){ const t=new Date(),dow=t.getDay(); const diff=dow===6?2:dow===0?1:1-dow; const m=new Date(t); m.setDate(t.getDate()+diff); return m; }
+function isEarlyDay(day, mon){ const i=['월','화','수','목','금'].indexOf(day); if(i<0) return false; const d=new Date(mon||curWeekMon()); d.setDate(d.getDate()+i); return isEarlyDate(_ymd(d)); }
+function earlyLabel(t){ return String(t).replace(/맞춤형1교시 \d\d:\d\d~\d\d:\d\d/,'맞춤형1교시 13:10~13:50').replace(/맞춤형2교시 \d\d:\d\d~\d\d:\d\d/,'맞춤형2교시 14:00~14:40'); }
+function earlyBannerHtml(mg){
+  return `<div style="margin:${mg||'10px 12px 0'};background:#FFF5F3;border:2px solid #C0392B;border-radius:10px;padding:9px 13px;font-size:12px;color:#7A1F14;line-height:1.8;">⏰ <b>12/14(월)~12/30(수) 맞춤형 40분 앞당김</b> (1·2학년 4교시 운영)<br>매일 1교시 <b>13:10~13:50</b> · 2교시 <b>14:00~14:40</b> · 하교 14:40</div>`;
+}
+
 function getProgramType(subj){
   return PROGRAM_TYPE[subj] || "맞춤형";
 }
@@ -3205,7 +3222,7 @@ function showIdleRoomWizard(){
           const place=getPlaceByDay(s, day, '');
           if(place==='장소 미정') return;
           if(!busy[place]) busy[place]=[];
-          let time = day==='수'?(i===0?'13:10~13:50':'14:00~14:40'):(i===0?'13:50~14:30':'14:40~15:20');
+          let time = (day==='수'||isEarlyDay(day))?(i===0?'13:10~13:50':'14:00~14:40'):(i===0?'13:50~14:30':'14:40~15:20');
           busy[place].push({subj:s, time, type:'맞춤형'});
         });
       });
@@ -3558,6 +3575,7 @@ function showRoomSearch(){
                 else if(day==='월') time=i===1?'14:00~14:40':'14:40~15:20';
                 else time=i===0?'13:50~14:30':'14:40~15:20';
               }
+              if(isEarlyDay(day)) time=i===0?'13:10~13:50':'14:00~14:40';   // 12/14~12/30
               slots.push({day, cls, time});
             }
           });
@@ -4115,8 +4133,9 @@ function showSubjDetail(subj, day, slot){
   // (1학년/2학년 모두 동일 패턴: 월·수 1교시=13:10, 화·목·금 1교시=13:50, 2학년 월 1교시는 없음)
   function calcTime(d, sl){
     // 2학기: 전 학년 동일 — 수요일만 13:10/14:00
-    if(sl==='s1') return d==='수' ? '13:10~13:50' : '13:50~14:30';
-    if(sl==='s2') return d==='수' ? '14:00~14:40' : '14:40~15:20';
+    const w = d==='수' || isEarlyDay(d);   // 12/14~12/30 40분 앞당김
+    if(sl==='s1') return w ? '13:10~13:50' : '13:50~14:30';
+    if(sl==='s2') return w ? '14:00~14:40' : '14:40~15:20';
     return '';
   }
   const slotTime = calcTime(day, slot);
@@ -4125,7 +4144,7 @@ function showSubjDetail(subj, day, slot){
   function getAttKey(stu) {
     const d = day;
     // 2학기: 전 학년 동일 시간
-    const tlabel = (d==='수')
+    const tlabel = (d==='수'||isEarlyDay(d))
       ? (slot==='s1'?'맞춤형1교시 13:10~13:50':'맞춤형2교시 14:00~14:40')
       : (slot==='s1'?'맞춤형1교시 13:50~14:30':'맞춤형2교시 14:40~15:20');
     return `${subj}(${tlabel})|${stu.id}`;
@@ -4249,8 +4268,10 @@ function renderTimetable(){
     </div>
     ${STATE_TT_WEEK===1?`<div style="margin:10px 12px 0;background:#FFF4EC;border:2px solid #E8590C;border-radius:10px;padding:9px 13px;font-size:12px;color:#7A3A00;line-height:1.8;">🎵 <b>이번 주 특이사항</b><br>8/27(목) 오카리나 강사 개인 사정으로 휴강 → <b>창의코딩 대체</b> (1교시 2-1·2-4 / 2교시 1-2·1-4, 📍본동 2층 컴퓨터실)</div>`:''}
     ${STATE_TT_WEEK===0?`<div style="margin:10px 12px 0;background:#FFF4EC;border:2px solid #E8590C;border-radius:10px;padding:9px 13px;font-size:12px;color:#7A3A00;line-height:1.8;">🏫 <b>개강주 특이사항</b><br>⏰ 2학년 8/20(목)·8/21(금) 4교시 — 맞춤형 1교시 13:10~13:50 · 2교시 14:00~14:40 · <b>하교 14:40</b> (8/24부터 정상)<br>🚨 14:00~14:20 공습대피 훈련 (복도 대피)<br>🎵 8/20 오카리나 휴강 → 영어야놀자 대체 · 8/20 2-2 [방송댄스→영어회화(합반)] · 8/21 2-2 2교시 창의활동(교실)</div>`:''}
+    ${dts.some(d=>isEarlyDate(key(d)))?earlyBannerHtml():''}
+    ${key(dts[0])==='2026-12-07'?`<div style="margin:10px 12px 0;background:#F3ECFB;border:1.5px dashed #8E6BBF;border-radius:10px;padding:8px 13px;font-size:12px;color:#4A2E7A;line-height:1.7;">🎬 <b>12/7~12/11 2학년 특별활동</b> — 맞춤형 수강 2학년은 월·화·목·금 13:10~13:50 특별활동(영화감상) 후 1교시 이동</div>`:''}
     <div style="margin:10px 12px 0;background:#EAF6FB;border:1.5px solid #A8D4E8;border-radius:10px;padding:7px 13px;font-size:11.5px;color:#0E4C5F;">🌧 금요일 놀이체육은 <b>우천 시 본동 3층 복지실</b>에서 수업합니다.</div>
-    ${STATE_TT_WEEK===19?`<div style="margin:10px 12px 0;background:#EAF3FB;border:1.5px dashed #7FA8D0;border-radius:10px;padding:8px 13px;font-size:12px;color:#1F3864;line-height:1.6;">⛄ <b>1/4(월)부터 겨울방학 맞춤형 시간표</b>(미정)대로 운영 예정</div>`:''}
+    ${STATE_TT_WEEK===19?`<div style="margin:10px 12px 0;background:#EAF3FB;border:1.5px dashed #7FA8D0;border-radius:10px;padding:8px 13px;font-size:12px;color:#1F3864;line-height:1.6;">⛄ <b>1/4(월)부터 겨울방학 맞춤형 시간표</b>대로 운영</div>`:''}
     ${notes.length?`<div style="margin:10px 12px 0;background:#FFF6E0;border:1.5px solid #E8C060;border-radius:10px;padding:8px 13px;font-size:12px;color:#8A6A20;line-height:1.7;">${notes.map(n=>`<b>${D[n.k]}(${fmt(dts[n.k])})</b> — ${n.type==='hol'?'🔴 '+n.txt+' (수업 없음)':'⚪ '+n.txt+' (2학기 늘봄은 8/20 목 시작)'}`).join('<br>')}</div>`:''}
     <div style="display:flex;overflow-x:auto;background:#fff;border-bottom:1px solid var(--border);padding:10px 12px;gap:6px;margin-top:8px;">
       ${Object.keys(SCHEDULES).map(k=>{
@@ -4342,6 +4363,33 @@ function renderTimetable(){
                   _c = _c.replace(cell, rep);
                 }
               });
+            }
+          }
+          // ── 12/7~12/11: 2학년 맞춤형 수강생 — 월·화·목·금 13:10~13:50 특별활동(영화감상) ──
+          if(is2){
+            const _sCols=[0,1,3,4].filter(ci=>{const kk=key(dts[ci]); return kk>='2026-12-07'&&kk<='2026-12-11'&&!HOLI[kk];});
+            if(_sCols.length){
+              const _t=_c.match(/<td[^>]*>[\s\S]*?<\/td>/g)||[];
+              if(_t.length===15){
+                const nt=_t.slice();
+                const spc='<td style="border:1.5px dashed #8E6BBF;padding:6px 4px;background:#F3ECFB;text-align:center;border-radius:8px;"><b style="font-size:12.5px;color:#5B3A91;display:block;line-height:1.3;">특별활동</b><div style="font-size:8.5px;color:#5B3A91;font-weight:700;opacity:.75;">13:10~13:50</div></td>';
+                _sCols.forEach(ci=>{ nt[ci]=spc; });
+                let _k=0; _c=_c.replace(/<td[^>]*>[\s\S]*?<\/td>/g,()=>nt[_k++]);
+              }
+            }
+          }
+          // ── 12/14~12/30: 맞춤형 40분 앞당김 — 월·화·목·금 열을 한 행씩 위로 (1교시 13:10 · 2교시 14:00) ──
+          const _eCols=[0,1,3,4].filter(ci=>isEarlyDate(key(dts[ci])));
+          if(_eCols.length){
+            const _t=_c.match(/<td[^>]*>[\s\S]*?<\/td>/g)||[];
+            if(_t.length===15){
+              const nt=_t.slice();
+              const goHome='<td style="border:1.5px solid #fff;background:#F1EFEA;text-align:center;border-radius:8px;color:#A8A092;font-size:11px;font-weight:800;padding:8px 2px;">하교</td>';
+              _eCols.forEach(ci=>{ nt[ci]=_t[5+ci]; nt[5+ci]=_t[10+ci]; nt[10+ci]=goHome; });
+              let _k=0; _c=_c.replace(/<td[^>]*>[\s\S]*?<\/td>/g,()=>nt[_k++]);
+              _c=_c.replace('수요일 1교시','1교시').replace('13:50~14:40','14:00~14:40').replace('월화목금 1교시<br>수 2교시','2교시')
+                   .replace(/14:40~15:20(<br><span[^>]*>)월화목금 2교시/,'하교$1');
+              _c=_c.split('13:50~14:30').join('13:10~13:50').split('14:40~15:20').join('14:00~14:40');
             }
           }
           return _c;
@@ -5163,6 +5211,65 @@ function openSenior(){
       해당일 아침 로비 학생 안내는 늘봄지원실에서 대체 필요.</div>
     <button onclick="closePopup()" style="width:100%;margin-top:12px;padding:11px;border:0;border-radius:10px;background:#1F3864;color:#fff;font-size:13.5px;font-weight:900;cursor:pointer;font-family:inherit;">닫기</button>
   `);
+}
+
+// ─── 늘봄허브 프로그램 신청 체크 ───
+const HUB_URL='https://neulbomhub.kosac.re.kr/hmpg/prre/indi/indiListPage.do';
+const HUB_KEY='hub_apply_2027';
+const HUB_LIST=[
+  ['영어회화','윤형숙'],['보드게임','이혜진'],['발레','김조안'],['전래놀이','박순정'],
+  ['종이접기·사물놀이','김지수'],['오카리나','이신애'],['도자공예','최대성'],['로봇과학','김소영'],
+  ['바이올린','이가은'],['방송댄스','이다영'],['우쿨렐레','구현미'],['주산암산','김금봉'],
+  ['중국어','니화'],['창의과학','윤정민'],['칼라클레이','송현주'],['놀이체육','노준호'],
+  ['토탈공예','김영애'],['그림책놀이·창의책놀이','김정이'],['창의미술','전은정'],['창의코딩','이기백']
+];
+// 2026-12-07 늘봄허브 신청 완료분 (My 신청 프로그램 기준)
+const HUB_SEED={'이혜진':'2026-12-07','김소영':'2026-12-07','이가은':'2026-12-07','이다영':'2026-12-07','구현미':'2026-12-07','윤정민':'2026-12-07','김정이':'2026-12-07','전은정':'2026-12-07'};
+const HUB_NOTE={'이혜진':'맞춤형 2학급','김소영':'맞춤형 2학급','이가은':'선택형 2학급','이다영':'맞춤형 4학급','구현미':'맞춤형 2학급','윤정민':'맞춤형 2학급','김정이':'맞춤형 2학급','전은정':'맞춤형 2학급'};
+let hubOnlyLeft=false;
+function hubLoad(){ let st; try{ st=JSON.parse(localStorage.getItem(HUB_KEY)||'{}')||{}; }catch(e){ st=window._hubMem||{}; } return Object.assign({},HUB_SEED,st); }
+function hubSave(o){ window._hubMem=o; try{ localStorage.setItem(HUB_KEY,JSON.stringify(o)); }catch(e){} }
+function hubCopy(text,msg){
+  const done=()=>{ const t=document.getElementById('hub-toast'); if(t){ t.textContent=msg||('"'+text+'" 복사됨'); t.style.opacity='1'; clearTimeout(window._hubT); window._hubT=setTimeout(()=>{t.style.opacity='0';},1400); } };
+  const fb=()=>{ try{ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }catch(e){} };
+  try{ navigator.clipboard.writeText(text).then(done,fb); }catch(e){ fb(); }
+}
+function hubGo(name){ hubCopy(name,'"'+name+'" 복사됨 — 늘봄허브 검색창에 붙여넣기'); window.open(HUB_URL,'_blank'); }
+function hubToggle(name){ const o=hubLoad(); if(o[name]) o[name]=false; else o[name]=new Date().toISOString().slice(0,10); hubSave(o); openHub(); }
+function hubCopyLeft(){ const o=hubLoad(); const left=HUB_LIST.filter(([c,n])=>!o[n]).map(([c,n])=>n+' ('+c+')'); hubCopy(left.join('\n'),'미신청 '+left.length+'명 명단 복사됨'); }
+function hubReset(){ const b=document.getElementById('hub-reset'); if(b.dataset.ask!=='1'){ b.dataset.ask='1'; b.textContent='한 번 더 누르면 전체 해제'; return; } hubSave({}); openHub(); }
+function openHub(){
+  const o=hubLoad(); const done=HUB_LIST.filter(([c,n])=>o[n]).length; const tot=HUB_LIST.length;
+  const rows=HUB_LIST.filter(([c,n])=>!hubOnlyLeft||!o[n]).map(([c,n])=>{
+    const ok=!!o[n];
+    return `<div style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:11px;margin-bottom:6px;background:${ok?'#E8F6F3':'#F7F7F5'};border:1.5px solid ${ok?'#9AD3C8':'#E6E4DE'};">
+      <button onclick="hubToggle('${n}')" aria-label="${n} 신청 완료 표시" style="flex:0 0 30px;width:30px;height:30px;border-radius:9px;border:2px solid ${ok?'#0F766E':'#B8B4AA'};background:${ok?'#0F766E':'#fff'};color:#fff;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;line-height:1;">${ok?'✓':''}</button>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:14.5px;font-weight:900;color:${ok?'#0B5A54':'#222'};">${n}</div>
+        <div style="font-size:11px;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c}${ok?' · '+o[n].slice(5).replace('-','/')+' 신청'+(HUB_NOTE[n]&&o[n]===HUB_SEED[n]?' ('+HUB_NOTE[n]+')':''):''}</div>
+      </div>
+      <button onclick="hubGo('${n}')" style="flex:0 0 auto;padding:8px 10px;border:0;border-radius:9px;background:${ok?'#DDE7E5':'#0F766E'};color:${ok?'#0B5A54':'#fff'};font-size:12px;font-weight:900;cursor:pointer;font-family:inherit;">복사·열기</button>
+    </div>`;
+  }).join('')||'<div style="text-align:center;color:#0F766E;font-weight:900;padding:18px 0;">모두 신청 완료 🎉</div>';
+  showPopup(`<div style="padding:16px;">
+    <div style="font-size:16px;font-weight:900;color:#0F766E;margin-bottom:2px;">🤝 늘봄허브 프로그램 신청</div>
+    <div style="font-size:11px;color:#777;margin-bottom:8px;line-height:1.6;">학교 계정으로 로그인 → 프로그램 신청하기 › 개인 프로그램 → 강사명 검색 → <b>정라초에서 운영하는 강좌만</b> 신청.<br>신청을 마친 강사는 왼쪽 칸을 눌러 표시하세요. (표시는 이 기기에 저장)</div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+      <div style="flex:1;height:10px;background:#E6E4DE;border-radius:5px;overflow:hidden;"><div style="width:${Math.round(done/tot*100)}%;height:100%;background:#0F766E;"></div></div>
+      <div style="font-size:13px;font-weight:900;color:#0F766E;white-space:nowrap;">${done} / ${tot}명</div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+      <button onclick="window.open(HUB_URL,'_blank')" style="flex:1 1 120px;padding:9px;border:0;border-radius:9px;background:#1F3864;color:#fff;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit;">늘봄허브 열기</button>
+      <button onclick="hubOnlyLeft=!hubOnlyLeft;openHub()" style="flex:1 1 100px;padding:9px;border:1.5px solid #0F766E;border-radius:9px;background:${hubOnlyLeft?'#0F766E':'#fff'};color:${hubOnlyLeft?'#fff':'#0F766E'};font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit;">${hubOnlyLeft?'전체 보기':'미신청만 보기'}</button>
+      <button onclick="hubCopyLeft()" style="flex:1 1 100px;padding:9px;border:1.5px solid #0F766E;border-radius:9px;background:#fff;color:#0F766E;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit;">미신청 명단 복사</button>
+    </div>
+    ${rows}
+    <div id="hub-toast" style="position:sticky;bottom:52px;margin:6px auto 0;width:max-content;max-width:100%;background:#222;color:#fff;font-size:12px;font-weight:800;padding:7px 12px;border-radius:9px;opacity:0;transition:opacity .2s;pointer-events:none;"></div>
+    <div style="font-size:10.5px;color:#999;margin:8px 0;line-height:1.6;">내부 강사(배드민턴·음악줄넘기·영어야놀자)와 업체 소속 컴퓨터 강사는 제외. 실제 신청은 늘봄허브에서 직접 눌러야 합니다.</div>
+    <div style="display:flex;gap:6px;">
+      <button id="hub-reset" onclick="hubReset()" style="flex:0 0 auto;padding:11px 12px;border:1.5px solid #C9C5BB;border-radius:10px;background:#fff;color:#777;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">표시 초기화</button>
+      <button onclick="closePopup()" style="flex:1;padding:11px;border:0;border-radius:10px;background:#1F3864;color:#fff;font-size:13.5px;font-weight:900;cursor:pointer;font-family:inherit;">닫기</button>
+    </div></div>`);
 }
 
 function closePopup(){
