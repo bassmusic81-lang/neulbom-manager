@@ -337,7 +337,7 @@ const STUDENTS = [
   {id:"12이윤슬",name:"이윤슬",grade:1,cls:2,clsKey:"1-2",clsLabel:"1학년 2반",num:16,phone:"010-5146-3811",note:"화 로봇과학B(2교시)"},
   {id:"12이지아",name:"이지아",grade:1,cls:2,clsKey:"1-2",clsLabel:"1학년 2반",num:17,phone:"010-2907-5379",note:""},
   {id:"13고태규",name:"고태규",grade:1,cls:3,clsKey:"1-3",clsLabel:"1학년 3반",num:1,phone:"010-9604-8549",note:""},
-  {id:"13이산",name:"이  산",grade:1,cls:3,clsKey:"1-3",clsLabel:"1학년 3반",num:5,phone:"010-8670-5704",note:""},
+  {id:"13이산",name:"이  산",grade:1,cls:3,clsKey:"1-3",clsLabel:"1학년 3반",num:5,phone:"010-8670-5704",note:"12/14(월)부터 맞춤형 1·2교시 모두 참여 (이전: 수요일 1·2교시, 그 외 요일 1교시)"},
   {id:"13조경준",name:"조경준",grade:1,cls:3,clsKey:"1-3",clsLabel:"1학년 3반",num:6,phone:"010-9154-5194",note:""},
   {id:"13최우찬",name:"최우찬",grade:1,cls:3,clsKey:"1-3",clsLabel:"1학년 3반",num:7,phone:"010-3358-0231",note:"월·수 14:30까지 하교 (혼자 귀가 / 학원차 미대기)"},
   {id:"13박서린",name:"박서린",grade:1,cls:3,clsKey:"1-3",clsLabel:"1학년 3반",num:9,phone:"010-3996-1582",note:""},
@@ -359,7 +359,7 @@ const STUDENTS = [
   {id:"14송다은",name:"송다은",grade:1,cls:4,clsKey:"1-4",clsLabel:"1학년 4반",num:12,phone:"010-6303-1249",note:""},
   {id:"14신다혜",name:"신다혜",grade:1,cls:4,clsKey:"1-4",clsLabel:"1학년 4반",num:13,phone:"010-9337-5092",note:"🏫 돌봄 대기 1번"},
   {id:"14양희서",name:"양희서",grade:1,cls:4,clsKey:"1-4",clsLabel:"1학년 4반",num:16,phone:"010-3263-6669",note:""},
-  {id:"14윤하람",name:"윤하람",grade:1,cls:4,clsKey:"1-4",clsLabel:"1학년 4반",num:17,phone:"010-7189-7188",note:""},
+  {id:"14윤하람",name:"윤하람",grade:1,cls:4,clsKey:"1-4",clsLabel:"1학년 4반",num:17,phone:"010-7189-7188",note:"12/11까지 수 1교시만 / 12/14(월)부터 월~금 매일 1교시만"},
   {id:"14정나은",name:"정나은",grade:1,cls:4,clsKey:"1-4",clsLabel:"1학년 4반",num:18,phone:"010-7583-2326",note:""},
   {id:"14최아린",name:"최아린",grade:1,cls:4,clsKey:"1-4",clsLabel:"1학년 4반",num:19,phone:"010-2794-0397",note:"화요일 로봇과학A+오카리나"},
   {id:"21구도안",name:"구도안",grade:2,cls:1,clsKey:"2-1",clsLabel:"2학년 1반",num:1,phone:"010-7475-1359",note:"⚠ 4/20부터 학원수강으로 수업 불참 예정"},
@@ -367,7 +367,7 @@ const STUDENTS = [
   {id:"21김주안",name:"김주안",grade:2,cls:1,clsKey:"2-1",clsLabel:"2학년 1반",num:3,phone:"010-8927-1127",note:""},
   {id:"21고율아",name:"고율아",grade:2,cls:1,clsKey:"2-1",clsLabel:"2학년 1반",num:10,phone:"010-9604-8549",note:""},
   {id:"21문채빈",name:"문채빈",grade:2,cls:1,clsKey:"2-1",clsLabel:"2학년 1반",num:12,phone:"010-7174-6106",note:""},
-  {id:"21유지우",name:"유지우",grade:2,cls:1,clsKey:"2-1",clsLabel:"2학년 1반",num:14,phone:"010-5432-8107",note:""},
+  {id:"21유지우",name:"유지우",grade:2,cls:1,clsKey:"2-1",clsLabel:"2학년 1반",num:14,phone:"010-5432-8107",note:"12/7(월)부터 맞춤형 1·2교시 모두 수강 / 12/9(수) 하루 맞춤형 결석"},
   {id:"21윤효은",name:"윤효은",grade:2,cls:1,clsKey:"2-1",clsLabel:"2학년 1반",num:15,phone:"010-4248-8997",note:"🏫 돌봄 대기 3번"},
   {id:"21이소율",name:"이소율",grade:2,cls:1,clsKey:"2-1",clsLabel:"2학년 1반",num:16,phone:"010-2849-3614",note:""},
   {id:"21이하린",name:"이하린",grade:2,cls:1,clsKey:"2-1",clsLabel:"2학년 1반",num:18,phone:"010-2848-1331",note:"화 로봇과학B(2교시)"},
@@ -497,6 +497,17 @@ const COMPUTER_AB = new Set([
 SEM2_ENROLL["1-1|이소율1"]=SEM2_ENROLL["1-1|이소율"];
 SEM2_ENROLL["1-2|이지아"]=SEM2_ENROLL["1-2|이지아(12)"];
 SEM2_ENROLL["1-3|이지아B"]=SEM2_ENROLL["1-3|이지아(13)"];
+// ── 날짜부터 바뀌는 수강 형태 (from 날짜부터 적용, 그 전은 SEM2_ENROLL 그대로) ──
+const SEM2_ENROLL_CHANGES = {
+  "1-4|윤하람": [{from:"2026-12-14", p1:true, p2:false, mode:"P1"}],   // 12/14(월)부터 월~금 1교시만 (이전: 수 1교시만)
+  "1-3|이산":   [{from:"2026-12-14", p1:true, p2:true,  mode:"STD"}],  // 12/14(월)부터 월~금 1·2교시 모두 (이전: 수 1·2교시 · 그 외 1교시)
+};
+function _enrDk(day, mon){ const i=['월','화','수','목','금'].indexOf(day); const d=new Date(mon||curWeekMon()); if(i>0) d.setDate(d.getDate()+i); return _ymd(d); }
+function enrollAt(key, dk){
+  let en=SEM2_ENROLL[key]; const ch=SEM2_ENROLL_CHANGES[key];
+  if(ch && dk) ch.forEach(c=>{ if(dk>=c.from) en=Object.assign({},en||{},c); });
+  return en;
+}
 const ROBOT_A = new Set(["정건", "정윤솔", "양우진", "고태규", "배준원", "백창훈", "최아린", "김재준", "김다운", "왕선호", "조연준", "주원", "최예린", "박하윤"]);
 const ROBOT_B = new Set(["김단아", "김연준", "이윤슬", "백창훈", "이하린", "최성윤", "김리안"]);
 function isSem2NotEnrolled(clsKey,name){ const en=SEM2_ENROLL[clsKey+"|"+(name||"").replace(/\s+/g,"")]; return !en || en.mode==="NONE" || en.mode==="TUE1"; }   // TUE1 = 맞춤형 전부 취소(방과후만 수강)
@@ -569,6 +580,9 @@ const INCIDENTS = [
   {seq:44,date:"12/8(화)~12/11(금)",subject:"결석(가족여행)",student:"1-4 백창훈",content:"가족 여행으로 12/8(화)~12/11(금) 맞춤형 1·2교시 미참여",action:"일일 출결 안내에 결석 반영, 강사 전파 (화 로봇과학A·B 포함)",tag:"📌 결석 예정"},
   {seq:45,date:"12/7(월)~12/11(금)",subject:"2학년 맞춤형 전 특별활동(영화감상)",student:"2학년 맞춤형 수강생",content:"12/7부터 2학년 맞춤형 수강생은 월·화·목·금 13:10~13:50 특별활동(영화감상) 후 맞춤형 1교시(13:50) 수강",action:"학부모·강사 앱 공지 등록",tag:"📌 운영 변경"},
   {seq:46,date:"12/14(월)~12/30(수)",subject:"맞춤형 40분 앞당김",student:"1·2학년 맞춤형 수강생",content:"1·2학년 4교시 운영에 따라 맞춤형 시작 시간 40분 앞당김 — 매일 1교시 13:10~13:50 · 2교시 14:00~14:40 · 하교 14:40",action:"학부모·강사·관리자 앱 시간표·출석부·공지 반영, 강사 문자 안내(불가 시 개별 연락)",tag:"📌 운영 변경"},
+  {seq:47,date:"12/7(월)~",subject:"수강 형태 변경 · 결석 예정",student:"2-1 유지우",content:"12/7(월)부터 맞춤형 1·2교시 모두 수강 / 12/9(수) 하루만 1·2교시 결석",action:"앱 수강 형태는 이미 1·2교시(STD)로 등록되어 변경 없음 · 12/9 일일 출결 안내에 결석 반영",tag:"📌 결석 예정"},
+  {seq:48,date:"12/14(월)~",subject:"수강 형태 변경",student:"1-4 윤하람",content:"12/14(월)부터 맞춤형 1교시만 월~금 모두 수강 (이전: 수요일 1교시만)",action:"세 앱 수강 형태 날짜별 변경(SEM2_ENROLL_CHANGES) 등록 · 12/14부터 출결 안내 중도 귀가(1교시 후) 명단에 포함",tag:"📌 수강 변경"},
+  {seq:49,date:"12/14(월)~",subject:"수강 형태 변경",student:"1-3 이산",content:"12/14(월)부터 맞춤형 1·2교시 모두 참여 (이전: 수요일 1·2교시, 그 외 요일 1교시)",action:"세 앱 수강 형태 날짜별 변경 등록 · 12/14부터 출결 안내 중도 귀가 명단에서 제외",tag:"📌 수강 변경"},
 ];
 
 // ── 출석 DB (구글폼 신청 데이터) ──
@@ -2260,6 +2274,7 @@ function openStuModal(id){
   const en2 = SEM2_ENROLL[s.clsKey+'|'+nm.replace(/\s+/g,'')];
   const isComp2 = COMPUTER_AB.has(s.clsKey+'|'+nm.replace(/\s+/g,''));
   function has2(day, per){
+    const en2=enrollAt(s.clsKey+'|'+nm.replace(/\s+/g,''),_enrDk(day));   // 날짜별 수강 형태 변경 반영
     if(!en2 || en2.mode==='NONE') return false;
     switch(en2.mode){
       case 'WED1': return day==='수' && per===0;
@@ -2970,7 +2985,7 @@ function resetAtt(){
 const SEM2_WED_SKIP = new Set(["1-1|최예준"]);   // 10/14(수)~ 수요일 맞춤형 미참여
 function sem2Attends(clsKey, name, day, perIdx){
   const key = clsKey+"|"+(name||"").replace(/\s+/g,"");
-  const en = SEM2_ENROLL[key];
+  const en = enrollAt(key, _enrDk(day));   // 날짜별 수강 형태 변경 반영 (이번 주 기준)
   if(!en || en.mode==="NONE") return false;
   if(day==="수" && SEM2_WED_SKIP.has(key)) return false;
   const per = perIdx>=1 ? 1 : 0;
@@ -5226,6 +5241,29 @@ const HUB_LIST=[
 // 2026-12-07 늘봄허브 신청 완료분 (My 신청 프로그램 기준)
 const HUB_SEED={'이혜진':'2026-12-07','김소영':'2026-12-07','이가은':'2026-12-07','이다영':'2026-12-07','구현미':'2026-12-07','윤정민':'2026-12-07','김정이':'2026-12-07','전은정':'2026-12-07'};
 const HUB_NOTE={'이혜진':'맞춤형 2학급','김소영':'맞춤형 2학급','이가은':'선택형 2학급','이다영':'맞춤형 4학급','구현미':'맞춤형 2학급','윤정민':'맞춤형 2학급','김정이':'맞춤형 2학급','전은정':'맞춤형 2학급'};
+// 2026-12-07 14:06 카카오톡 늘봄허브 알림톡 기준 승인 상태 (ok=승인완료, no=미승인, 표시 없음=승인 대기)
+const HUB_STATUS={'김정이':['ok','12/07 11:37 승인완료'],'이가은':['ok','12/07 13:24 승인완료']};
+// 2027 돌봄교실 맞춤형 신청 [요일, 강좌, 강사, 상태, 상태 일시] (미승인 건의 재신청 포함)
+const HUB_DAYCARE=[
+  ['월','종이접기','박미희','no','12/07 11:18 미승인'],['월','만화·캘리그라피','신미숙','','12/07 14:06 승인 대기'],['월','전래놀이','정경임','',''],
+  ['화','놀이영어·영어회화','오자영','',''],['화','어린이요가','김로사','ok','12/07 11:21 승인완료'],
+  ['수','음악놀이','최예린','',''],['수','주산과 암산','송춘기','',''],
+  ['목','책놀이','오세화','',''],['목','뮤직 파티·음악놀이','곽미진','',''],
+  ['금','기초 회화 미술','권세희','',''],['금','창의팡팡 보드게임','김영미','no','12/07 12:44 미승인'],['금','보드게임','이신자','','12/07 14:07 승인 대기']
+];
+function hubBadge(kind,text){
+  const c=kind==='ok'?['#E3F5EA','#1B6B3A']:kind==='no'?['#FDE8E8','#B42318']:['#EEF0F3','#5B6472'];
+  return `<span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:${c[0]};color:${c[1]};font-size:10.5px;font-weight:800;vertical-align:middle;">${text||'승인 대기'}</span>`;
+}
+function hubDaycareHtml(){
+  const okN=HUB_DAYCARE.filter(r=>r[3]==='ok').length, noN=HUB_DAYCARE.filter(r=>r[3]==='no').length;
+  const rows=HUB_DAYCARE.map(([d,c,n,k,t])=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;margin-bottom:5px;background:${k==='ok'?'#E8F6F3':k==='no'?'#FFF4F3':'#F7F7F5'};border:1.5px solid ${k==='ok'?'#9AD3C8':k==='no'?'#F2B8B5':'#E6E4DE'};">
+      <div style="flex:0 0 22px;font-size:12px;font-weight:900;color:#1F3864;text-align:center;">${d}</div>
+      <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:900;color:#222;">${c}${hubBadge(k,t?t.slice(12):'')}</div>
+      <div style="font-size:11px;color:#777;">${n}${t?' · '+t.slice(0,11):''}</div></div></div>`).join('');
+  return `<div style="font-size:13.5px;font-weight:900;color:#1F3864;margin:14px 0 2px;">🏫 2027 돌봄교실 맞춤형 신청 ${HUB_DAYCARE.length}건</div>
+    <div style="font-size:11px;color:#777;margin-bottom:7px;">승인완료 ${okN} · 미승인 ${noN} · 승인 대기 ${HUB_DAYCARE.length-okN-noN} (12/07 14:08 기준)</div>${rows}`;
+}
 let hubOnlyLeft=false;
 function hubLoad(){ let st; try{ st=JSON.parse(localStorage.getItem(HUB_KEY)||'{}')||{}; }catch(e){ st=window._hubMem||{}; } return Object.assign({},HUB_SEED,st); }
 function hubSave(o){ window._hubMem=o; try{ localStorage.setItem(HUB_KEY,JSON.stringify(o)); }catch(e){} }
@@ -5245,7 +5283,7 @@ function openHub(){
     return `<div style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:11px;margin-bottom:6px;background:${ok?'#E8F6F3':'#F7F7F5'};border:1.5px solid ${ok?'#9AD3C8':'#E6E4DE'};">
       <button onclick="hubToggle('${n}')" aria-label="${n} 신청 완료 표시" style="flex:0 0 30px;width:30px;height:30px;border-radius:9px;border:2px solid ${ok?'#0F766E':'#B8B4AA'};background:${ok?'#0F766E':'#fff'};color:#fff;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;line-height:1;">${ok?'✓':''}</button>
       <div style="flex:1;min-width:0;">
-        <div style="font-size:14.5px;font-weight:900;color:${ok?'#0B5A54':'#222'};">${n}</div>
+        <div style="font-size:14.5px;font-weight:900;color:${ok?'#0B5A54':'#222'};">${n}${ok&&o[n]===HUB_SEED[n]?hubBadge((HUB_STATUS[n]||[])[0],(HUB_STATUS[n]||[])[1]?HUB_STATUS[n][1].slice(12):''):''}</div>
         <div style="font-size:11px;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c}${ok?' · '+o[n].slice(5).replace('-','/')+' 신청'+(HUB_NOTE[n]&&o[n]===HUB_SEED[n]?' ('+HUB_NOTE[n]+')':''):''}</div>
       </div>
       <button onclick="hubGo('${n}')" style="flex:0 0 auto;padding:8px 10px;border:0;border-radius:9px;background:${ok?'#DDE7E5':'#0F766E'};color:${ok?'#0B5A54':'#fff'};font-size:12px;font-weight:900;cursor:pointer;font-family:inherit;">복사·열기</button>
@@ -5264,6 +5302,7 @@ function openHub(){
       <button onclick="hubCopyLeft()" style="flex:1 1 100px;padding:9px;border:1.5px solid #0F766E;border-radius:9px;background:#fff;color:#0F766E;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit;">미신청 명단 복사</button>
     </div>
     ${rows}
+    ${hubDaycareHtml()}
     <div id="hub-toast" style="position:sticky;bottom:52px;margin:6px auto 0;width:max-content;max-width:100%;background:#222;color:#fff;font-size:12px;font-weight:800;padding:7px 12px;border-radius:9px;opacity:0;transition:opacity .2s;pointer-events:none;"></div>
     <div style="font-size:10.5px;color:#999;margin:8px 0;line-height:1.6;">내부 강사(배드민턴·음악줄넘기·영어야놀자)와 업체 소속 컴퓨터 강사는 제외. 실제 신청은 늘봄허브에서 직접 눌러야 합니다.</div>
     <div style="display:flex;gap:6px;">
