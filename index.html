@@ -583,6 +583,7 @@ const INCIDENTS = [
   {seq:47,date:"12/7(월)~",subject:"수강 형태 변경 · 결석 예정",student:"2-1 유지우",content:"12/7(월)부터 맞춤형 1·2교시 모두 수강 / 12/9(수) 하루만 1·2교시 결석",action:"앱 수강 형태는 이미 1·2교시(STD)로 등록되어 변경 없음 · 12/9 일일 출결 안내에 결석 반영",tag:"📌 결석 예정"},
   {seq:48,date:"12/14(월)~",subject:"수강 형태 변경",student:"1-4 윤하람",content:"12/14(월)부터 맞춤형 1교시만 월~금 모두 수강 (이전: 수요일 1교시만)",action:"세 앱 수강 형태 날짜별 변경(SEM2_ENROLL_CHANGES) 등록 · 12/14부터 출결 안내 중도 귀가(1교시 후) 명단에 포함",tag:"📌 수강 변경"},
   {seq:49,date:"12/14(월)~",subject:"수강 형태 변경",student:"1-3 이산",content:"12/14(월)부터 맞춤형 1·2교시 모두 참여 (이전: 수요일 1·2교시, 그 외 요일 1교시)",action:"세 앱 수강 형태 날짜별 변경 등록 · 12/14부터 출결 안내 중도 귀가 명단에서 제외",tag:"📌 수강 변경"},
+  {seq:50,date:"12/29(화)~12/31(목)",subject:"안전시니어 미출근",student:"안전시니어 전원",content:"12/29(화)·12/30(수)·12/31(목) 안전시니어 출근하지 않음 (12/31은 종업식으로 늘봄 미운영)",action:"12/29·12/30 맞춤형 학생 이동·하교 지도 늘봄지원실 대체 · 안전시니어 출근 캘린더 12월 반영",tag:"📌 인력"},
 ];
 
 // ── 출석 DB (구글폼 신청 데이터) ──
@@ -1534,7 +1535,7 @@ function renderHome(){
     {icon:"🗓️",label:"시간표",sub:"반별 주간 시간표",screen:"timetable",color:"#ED7D31"},
     {icon:"⚠️",label:"특이사항",sub:"메모·민원·연락 기록",screen:"notes",color:"#C00000"},
     {icon:"⛄",label:"겨울방학 맞춤형 운영",sub:"1/4~2/12 · 코스별 시간표·명단 (92명)",screen:"summer",onclick:"openSummer()",wide:true,color:"#2B6CB0"},
-    {icon:"🦺",label:"안전시니어 출근 캘린더",sub:"9월 근무·교육·휴무 일정",screen:"senior",onclick:"openSenior()",wide:true,color:"#7B5E00"},
+    {icon:"🦺",label:"안전시니어 출근 캘린더",sub:"12월 근무·휴무 일정 (12/29~31 휴무)",screen:"senior",onclick:"openSenior(SENIOR_CALS.length-1)",wide:true,color:"#7B5E00"},
     {icon:"🤝",label:"늘봄허브 프로그램 신청",sub:"출강 강사 프로그램 신청 체크 (외부 강사 20명)",screen:"hub",onclick:"openHub()",wide:true,color:"#0F766E"},
     {icon:"🩺",label:"요보호자 관리카드",sub:"전학년 보건 정보 (비밀번호 열람)",screen:"health",onclick:"openHealthAll()",wide:true,color:"#B03030"},
     {icon:"📅",label:"학사일정",sub:"1학기 주요 행사·공휴일",screen:"calendar",color:"#2C5F2E"}
@@ -5192,21 +5193,27 @@ function showPopup(html){
   document.getElementById('popup-overlay').classList.remove('hidden');
 }
 
-// ─── 안전시니어 출근 캘린더 (2026. 9.) ───
-const SENIOR_CAL = {
-  month:'2026년 9월',
-  special:{ '9-1':['edu','시니어 교육'], '9-15':['edu','시니어 교육'],
-    '9-24':['hol','추석 연휴'], '9-25':['hol','추석'],
-    '9-29':['off','시니어 휴무'], '9-30':['off','시니어 휴무'] },
-  weeks:[ [null,1,2,3,4],[7,8,9,10,11],[14,15,16,17,18],[21,22,23,24,25],[28,29,30,null,null] ]
-};
+// ─── 안전시니어 출근 캘린더 (월별) ───
+const SENIOR_CALS = [
+  { month:'2026년 9월',
+    special:{ 1:['edu','시니어 교육'], 15:['edu','시니어 교육'], 24:['hol','추석 연휴'], 25:['hol','추석'], 29:['off','시니어 휴무'], 30:['off','시니어 휴무'] },
+    weeks:[ [null,1,2,3,4],[7,8,9,10,11],[14,15,16,17,18],[21,22,23,24,25],[28,29,30,null,null] ],
+    note:'<b>등교 안내 공백일(4일)</b> — 9/1(화)·9/15(화) 교육, 9/29(화)·9/30(수) 휴무.<br>해당일 아침 로비 학생 안내는 늘봄지원실에서 대체 필요.' },
+  { month:'2026년 12월',
+    special:{ 25:['hol','성탄절'], 29:['off','시니어 휴무'], 30:['off','시니어 휴무'], 31:['off','휴무 · 종업식'] },
+    weeks:[ [null,1,2,3,4],[7,8,9,10,11],[14,15,16,17,18],[21,22,23,24,25],[28,29,30,31,null] ],
+    note:'<b>맞춤형 운영일 시니어 미출근(2일)</b> — 12/29(화)·12/30(수).<br>해당일 맞춤형 학생 이동·하교 지도는 늘봄지원실에서 대체 필요. 12/31(목)은 종업식으로 늘봄 미운영.' },
+];
 const SENIOR_STYLE={work:['#E6F4EA','#1F7A45','정상 근무'],edu:['#DCEBFB','#1B5FA8','시니어 교육(미출근)'],off:['#EFEDE8','#8A8478','시니어 휴무'],hol:['#FDE3E3','#C0392B','공휴일']};
-function openSenior(){
+let seniorIdx=SENIOR_CALS.length-1;
+function openSenior(idx){
+  if(typeof idx==='number') seniorIdx=Math.max(0,Math.min(SENIOR_CALS.length-1,idx));
+  const C=SENIOR_CALS[seniorIdx];
   let cnt={work:0,edu:0,off:0,hol:0};
   const head=['월','화','수','목','금'].map(w=>`<th style="padding:7px;background:#1F3864;color:#fff;font-size:12px;border:1.5px solid #fff;border-radius:7px;">${w}</th>`).join('');
-  const rows=SENIOR_CAL.weeks.map(wk=>'<tr>'+wk.map(d=>{
+  const rows=C.weeks.map(wk=>'<tr>'+wk.map(d=>{
     if(d===null) return '<td style="background:#FAF9F6;border:1.5px solid #fff;border-radius:9px;"></td>';
-    const sp=SENIOR_CAL.special['9-'+d];
+    const sp=C.special[d];
     const kind=sp?sp[0]:'work', label=sp?sp[1]:'근무';
     cnt[kind]++;
     const [bg,fg]=SENIOR_STYLE[kind];
@@ -5215,15 +5222,19 @@ function openSenior(){
       <div style="font-size:9.5px;font-weight:800;color:${fg};margin-top:2px;">${label}</div></td>`;
   }).join('')+'</tr>').join('');
   const legend=Object.values(SENIOR_STYLE).map(([bg,fg,t])=>`<span style="background:${bg};color:${fg};border-radius:7px;padding:3px 10px;font-size:10.5px;font-weight:800;">${t}</span>`).join(' ');
+  const sum=[`학교 출근 <b style="color:#1F7A45;">${cnt.work}일</b>`, cnt.edu?`교육 ${cnt.edu}일`:'', cnt.off?`휴무 ${cnt.off}일`:'', cnt.hol?`공휴일 ${cnt.hol}일`:''].filter(Boolean).join(' · ');
+  const nav=(t,i,on)=>`<button ${on?'':'disabled'} onclick="openSenior(${i})" style="flex:0 0 34px;height:30px;border:0;border-radius:8px;background:${on?'#1F3864':'#E6E4DE'};color:${on?'#fff':'#B5B0A6'};font-size:14px;font-weight:900;cursor:${on?'pointer':'default'};font-family:inherit;">${t}</button>`;
   showPopup(`
-    <div style="font-size:16px;font-weight:900;color:#1F3864;margin-bottom:2px;">🦺 안전시니어 출근 캘린더 — ${SENIOR_CAL.month}</div>
-    <div style="font-size:11px;color:#777;margin-bottom:8px;">학교 출근 <b style="color:#1F7A45;">16일</b> · 교육 2일 · 휴무 2일 · 추석 연휴 2일 (평일 기준)</div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+      ${nav('◀',seniorIdx-1,seniorIdx>0)}
+      <div style="flex:1;min-width:0;font-size:14.5px;font-weight:900;color:#1F3864;text-align:center;line-height:1.35;">🦺 안전시니어 출근<br><span style="font-size:13px;">${C.month}</span></div>
+      ${nav('▶',seniorIdx+1,seniorIdx<SENIOR_CALS.length-1)}
+    </div>
+    <div style="font-size:11px;color:#777;margin:4px 0 8px;text-align:center;">${sum} (평일 기준)</div>
     <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">${legend}</div>
     <table style="width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;">
       <thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>
-    <div style="margin-top:10px;background:#FFF9EC;border:1.5px dashed #E0B84A;border-radius:9px;padding:9px 12px;font-size:11px;color:#7A5A10;line-height:1.8;">
-      <b>등교 안내 공백일(4일)</b> — 9/1(화)·9/15(화) 교육, 9/29(화)·9/30(수) 휴무.<br>
-      해당일 아침 로비 학생 안내는 늘봄지원실에서 대체 필요.</div>
+    ${C.note?`<div style="margin-top:10px;background:#FFF9EC;border:1.5px dashed #E0B84A;border-radius:9px;padding:9px 12px;font-size:11px;color:#7A5A10;line-height:1.8;">${C.note}</div>`:''}
     <button onclick="closePopup()" style="width:100%;margin-top:12px;padding:11px;border:0;border-radius:10px;background:#1F3864;color:#fff;font-size:13.5px;font-weight:900;cursor:pointer;font-family:inherit;">닫기</button>
   `);
 }
