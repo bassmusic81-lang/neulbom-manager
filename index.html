@@ -5283,8 +5283,8 @@ const HUB_LIST=[
 // 2026-12-07 늘봄허브 신청 완료분 (My 신청 프로그램 기준)
 const HUB_SEED={'이혜진':'2026-12-07','김소영':'2026-12-07','이가은':'2026-12-07','이다영':'2026-12-07','구현미':'2026-12-07','윤정민':'2026-12-07','김정이':'2026-12-07','전은정':'2026-12-07'};
 const HUB_NOTE={'이혜진':'맞춤형 2학급','김소영':'맞춤형 2학급','이가은':'선택형 2학급','이다영':'맞춤형 4학급','구현미':'맞춤형 2학급','윤정민':'맞춤형 2학급','김정이':'맞춤형 2학급','전은정':'맞춤형 2학급'};
-// 2026-12-07 18:18 카카오톡 늘봄허브 알림톡 기준 승인 상태 (ok=승인완료, no=미승인, 표시 없음=승인 대기)
-const HUB_STATUS={'김정이':['ok','12/07 11:37 승인완료'],'이가은':['ok','12/07 13:24 승인완료']};
+// 2026-12-08 12:18 카카오톡 늘봄허브 알림톡 기준 승인 상태 (ok=승인완료, no=미승인, 표시 없음=승인 대기)
+const HUB_STATUS={'김정이':['ok','12/07 11:37 승인완료'],'이가은':['ok','12/07 13:24 승인완료'],'전은정':['ok','12/08 12:18 승인완료']};
 // 2027 돌봄교실 맞춤형 신청 [요일, 강좌, 강사, 상태, 상태 일시] (미승인 건의 재신청 포함)
 const HUB_DAYCARE=[
   ['월','종이접기','박미희','no','12/07 11:18 미승인'],['월','만화·캘리그라피','신미숙','','12/07 14:06 승인 대기'],['월','전래놀이','정경임','',''],
@@ -5313,7 +5313,7 @@ function hubDaycareHtml(){
       <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:900;color:#222;">${c}${hubBadge(k,t?t.slice(12):'')}${hubSmsTag(n)}</div>
       <div style="font-size:11px;color:#777;">${n}${t?' · '+t.slice(0,11):''}</div></div></div>`).join('');
   return `<div style="font-size:13.5px;font-weight:900;color:#1F3864;margin:14px 0 2px;">🏫 2027 돌봄교실 맞춤형 신청 ${HUB_DAYCARE.length}건</div>
-    <div style="font-size:11px;color:#777;margin-bottom:7px;">승인완료 ${okN} · 미승인 ${noN} · 승인 대기 ${HUB_DAYCARE.length-okN-noN} (12/07 18:18 기준)</div>${rows}`;
+    <div style="font-size:11px;color:#777;margin-bottom:7px;">승인완료 ${okN} · 미승인 ${noN} · 승인 대기 ${HUB_DAYCARE.length-okN-noN} (12/08 12:18 기준)</div>${rows}`;
 }
 let hubOnlyLeft=false;
 function hubLoad(){ let st; try{ st=JSON.parse(localStorage.getItem(HUB_KEY)||'{}')||{}; }catch(e){ st=window._hubMem||{}; } return Object.assign({},HUB_SEED,st); }
