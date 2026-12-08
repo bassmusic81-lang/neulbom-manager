@@ -5287,10 +5287,10 @@ const HUB_NOTE={'이혜진':'맞춤형 2학급','김소영':'맞춤형 2학급',
 const HUB_STATUS={'김정이':['ok','12/07 11:37 승인완료'],'이가은':['ok','12/07 13:24 승인완료'],'전은정':['ok','12/08 12:18 승인완료'],'김소영':['ok','12/08 12:26 승인완료']};
 // 2027 돌봄교실 맞춤형 신청 [요일, 강좌, 강사, 상태, 상태 일시] (미승인 건의 재신청 포함)
 const HUB_DAYCARE=[
-  ['월','종이접기','박미희','no','12/07 11:18 미승인'],['월','만화·캘리그라피','신미숙','','12/07 14:06 승인 대기'],['월','전래놀이','정경임','',''],
+  ['월','종이접기','박미희','no','12/07 11:18 미승인'],['월','만화·캘리그라피','신미숙','','12/07 14:06 승인 대기'],['월','전래놀이','정경임','ok','12/08 13:33 승인완료'],
   ['화','놀이영어·영어회화','오자영','no','12/07 18:18 미승인'],['화','어린이요가','김로사','ok','12/07 11:21 승인완료'],
   ['수','음악놀이','최예린','',''],['수','주산과 암산','송춘기','',''],
-  ['목','책놀이','오세화','',''],['목','뮤직 파티·음악놀이','곽미진','ok','12/07 16:41 승인완료'],
+  ['목','책놀이','오세화','no','12/08 12:54 미승인'],['목','뮤직 파티·음악놀이','곽미진','ok','12/07 16:41 승인완료'],
   ['금','기초 회화 미술','권세희','',''],['금','창의팡팡 보드게임','김영미','no','12/07 12:44 미승인'],['금','보드게임','이신자','','12/07 14:07 승인 대기']
 ];
 // 승인 대기 강사 대상 승인 요청 안내문자 발송 기록 (KT 스마트메시지 전송결과 기준)
@@ -5313,7 +5313,7 @@ function hubDaycareHtml(){
       <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:900;color:#222;">${c}${hubBadge(k,t?t.slice(12):'')}${hubSmsTag(n)}</div>
       <div style="font-size:11px;color:#777;">${n}${t?' · '+t.slice(0,11):''}</div></div></div>`).join('');
   return `<div style="font-size:13.5px;font-weight:900;color:#1F3864;margin:14px 0 2px;">🏫 2027 돌봄교실 맞춤형 신청 ${HUB_DAYCARE.length}건</div>
-    <div style="font-size:11px;color:#777;margin-bottom:7px;">승인완료 ${okN} · 미승인 ${noN} · 승인 대기 ${HUB_DAYCARE.length-okN-noN} (12/08 12:26 기준)</div>${rows}`;
+    <div style="font-size:11px;color:#777;margin-bottom:7px;">승인완료 ${okN} · 미승인 ${noN} · 승인 대기 ${HUB_DAYCARE.length-okN-noN} (12/08 13:33 기준)</div>${rows}`;
 }
 let hubOnlyLeft=false;
 function hubLoad(){ let st; try{ st=JSON.parse(localStorage.getItem(HUB_KEY)||'{}')||{}; }catch(e){ st=window._hubMem||{}; } return Object.assign({},HUB_SEED,st); }
