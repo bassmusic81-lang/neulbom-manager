@@ -5284,13 +5284,15 @@ const HUB_LIST=[
 ];
 // 2026-12-07 늘봄허브 신청 완료분 (My 신청 프로그램 기준)
 const HUB_SEED={'이혜진':'2026-12-07','김소영':'2026-12-07','이가은':'2026-12-07','이다영':'2026-12-07','구현미':'2026-12-07','윤정민':'2026-12-07','김정이':'2026-12-07','전은정':'2026-12-07'};
+// 늘봄허브 신청 없이 재계약하는 강사 (신청 대상·미신청 명단에서 제외)
+const HUB_RECONTRACT=['김영애'];
 const HUB_NOTE={'이혜진':'맞춤형 2학급','김소영':'맞춤형 2학급','이가은':'선택형 2학급','이다영':'맞춤형 4학급','구현미':'맞춤형 2학급','윤정민':'맞춤형 2학급','김정이':'맞춤형 2학급','전은정':'맞춤형 2학급'};
 // 2026-12-09 12:45 늘봄허브 My 신청 프로그램 실시간 조회 기준 승인 상태 (ok=승인완료, no=미승인, 표시 없음=승인 대기)
 const HUB_STATUS={'김정이':['ok','12/07 11:37 승인완료'],'이가은':['ok','12/07 13:24 승인완료'],'전은정':['ok','12/08 12:18 승인완료'],'김소영':['ok','12/08 12:26 승인완료'],'이혜진':['ok','12/08 13:47 승인완료'],'윤정민':['ok','12/08 14:12 승인완료'],'이다영':['ok','12/08 23:31 승인완료'],'구현미':['ok','12/09 12:45 승인완료 확인']};
-// 2027 돌봄교실 맞춤형 신청 [요일, 강좌, 강사, 상태, 상태 일시] (미승인 건의 재신청 포함 · 상태 'pre' = 출강 확정·늘봄허브 신청 전, 신청 건수에서 제외)
+// 2027 돌봄교실 맞춤형 신청 [요일, 강좌, 강사, 상태, 상태 일시] (미승인 건의 재신청 포함 · 상태 'pre' = 늘봄허브 신청 없이 재계약, 신청 건수에서 제외)
 const HUB_DAYCARE=[
   ['월','종이접기','박미희','no','12/07 11:18 미승인'],['월','만화·캘리그라피','신미숙','no','12/09 12:45 미승인 확인'],['월','전래놀이','정경임','ok','12/08 13:33 승인완료'],['월','POP, 예쁜손글씨','조명희','','12/09 13:08 신청완료'],['월','꼬마 크리에이터 창의미술','김수정','','12/09 13:09 신청완료'],
-  ['화','놀이영어·영어회화','오자영','no','12/07 18:18 미승인'],['화','어린이요가','김로사','ok','12/07 11:21 승인완료'],['화','숲체험','','no','12/09 09:48 미승인'],['화','ABC Story Time','경인교대 산학협력단','no','12/09 15:31 미승인 확인'],['화','토탈공예','김영애','pre','12/09 15:50 허브 신청 전'],
+  ['화','놀이영어·영어회화','오자영','no','12/07 18:18 미승인'],['화','어린이요가','김로사','ok','12/07 11:21 승인완료'],['화','숲체험','','no','12/09 09:48 미승인'],['화','ABC Story Time','경인교대 산학협력단','no','12/09 15:31 미승인 확인'],['화','토탈공예','김영애','pre','12/09 15:52 재계약'],
   ['수','음악놀이','최예린','',''],['수','주산과 암산','송춘기','',''],
   ['목','책놀이','오세화','no','12/08 12:54 미승인'],['목','생각퐁퐁 그림책놀이','방진희','ok','12/08 14:11 승인완료'],['목','뮤직 파티·음악놀이','곽미진','ok','12/07 16:41 승인완료'],
   ['금','기초 회화 미술','권세희','no','12/08 17:39 미승인'],['금','창의미술','전은정','no','12/09 07:19 미승인'],['금','마음꿈틀 그림책 공작소','강원대 원주산학협력단','','12/09 10:01 신청완료'],['금','창의팡팡 보드게임','김영미','no','12/07 12:44 미승인'],['금','보드게임','이신자','','12/07 14:07 승인 대기']
@@ -5315,7 +5317,7 @@ function hubDaycareHtml(){
       <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:900;color:#222;">${c}${hubBadge(k,t?t.slice(12):'')}${hubSmsTag(n)}</div>
       <div style="font-size:11px;color:#777;">${n}${t?' · '+t.slice(0,11):''}</div></div></div>`).join('');
   return `<div style="font-size:13.5px;font-weight:900;color:#1F3864;margin:14px 0 2px;">🏫 2027 돌봄교실 맞춤형 신청 ${HUB_DAYCARE.length-preN}건</div>
-    <div style="font-size:11px;color:#777;margin-bottom:7px;">승인완료 ${okN} · 미승인 ${noN} · 승인 대기 ${HUB_DAYCARE.length-okN-noN-preN}${preN?` · 허브 신청 전 ${preN}`:''} (12/09 15:50 기준)</div>${rows}`;
+    <div style="font-size:11px;color:#777;margin-bottom:7px;">승인완료 ${okN} · 미승인 ${noN} · 승인 대기 ${HUB_DAYCARE.length-okN-noN-preN}${preN?` · 재계약 ${preN}`:''} (12/09 15:52 기준)</div>${rows}`;
 }
 let hubOnlyLeft=false;
 function hubLoad(){ let st; try{ st=JSON.parse(localStorage.getItem(HUB_KEY)||'{}')||{}; }catch(e){ st=window._hubMem||{}; } return Object.assign({},HUB_SEED,st); }
@@ -5327,11 +5329,15 @@ function hubCopy(text,msg){
 }
 function hubGo(name){ hubCopy(name,'"'+name+'" 복사됨 — 늘봄허브 검색창에 붙여넣기'); window.open(HUB_URL,'_blank'); }
 function hubToggle(name){ const o=hubLoad(); if(o[name]) o[name]=false; else o[name]=new Date().toISOString().slice(0,10); hubSave(o); openHub(); }
-function hubCopyLeft(){ const o=hubLoad(); const left=HUB_LIST.filter(([c,n])=>!o[n]).map(([c,n])=>n+' ('+c+')'); hubCopy(left.join('\n'),'미신청 '+left.length+'명 명단 복사됨'); }
+function hubCopyLeft(){ const o=hubLoad(); const left=HUB_LIST.filter(([c,n])=>!o[n]&&!HUB_RECONTRACT.includes(n)).map(([c,n])=>n+' ('+c+')'); hubCopy(left.join('\n'),'미신청 '+left.length+'명 명단 복사됨'); }
 function hubReset(){ const b=document.getElementById('hub-reset'); if(b.dataset.ask!=='1'){ b.dataset.ask='1'; b.textContent='한 번 더 누르면 전체 해제'; return; } hubSave({}); openHub(); }
 function openHub(){
-  const o=hubLoad(); const done=HUB_LIST.filter(([c,n])=>o[n]).length; const tot=HUB_LIST.length;
-  const rows=HUB_LIST.filter(([c,n])=>!hubOnlyLeft||!o[n]).map(([c,n])=>{
+  const o=hubLoad(); const isRe=n=>HUB_RECONTRACT.includes(n); const done=HUB_LIST.filter(([c,n])=>o[n]&&!isRe(n)).length; const tot=HUB_LIST.filter(([c,n])=>!isRe(n)).length;
+  const rows=HUB_LIST.filter(([c,n])=>!hubOnlyLeft||(!o[n]&&!isRe(n))).map(([c,n])=>{
+    if(isRe(n)) return `<div style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:11px;margin-bottom:6px;background:#F3F1FA;border:1.5px solid #CFC8E8;">
+      <div style="flex:0 0 30px;width:30px;height:30px;border-radius:9px;border:2px solid #7A6BB5;background:#fff;color:#5B4B9A;font-size:13px;font-weight:900;line-height:26px;text-align:center;box-sizing:border-box;">재</div>
+      <div style="flex:1;min-width:0;"><div style="font-size:14.5px;font-weight:900;color:#3F3470;">${n}<span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#E6E0F7;color:#4B3D8F;font-size:10.5px;font-weight:800;vertical-align:middle;">재계약</span></div>
+      <div style="font-size:11px;color:#777;">${c} · 늘봄허브 신청 없이 재계약</div></div></div>`;
     const ok=!!o[n];
     return `<div style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:11px;margin-bottom:6px;background:${ok?'#E8F6F3':'#F7F7F5'};border:1.5px solid ${ok?'#9AD3C8':'#E6E4DE'};">
       <button onclick="hubToggle('${n}')" aria-label="${n} 신청 완료 표시" style="flex:0 0 30px;width:30px;height:30px;border-radius:9px;border:2px solid ${ok?'#0F766E':'#B8B4AA'};background:${ok?'#0F766E':'#fff'};color:#fff;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;line-height:1;">${ok?'✓':''}</button>
