@@ -712,7 +712,40 @@ const CALENDAR = {
   "2026-08-24":[{type:"event",label:"스마트 건강지킴이 2차 측정",place:"슬기관 2",target:"3~6학년",detail:"1교시(09:10~09:50) 6-4 · 2교시(10:00~10:40) 5-4 · 3교시(10:50~11:30) 5-2 · 4교시 고학년(11:40~12:20) 4-3 · 4교시 저학년(12:20~13:00) 3-3 · 5교시(13:10~13:50) 5-3 · 6교시(13:50~14:30) 음악줄넘기"}],
   "2026-08-25":[{type:"event",label:"스마트 건강지킴이 2차 측정",place:"슬기관 2",target:"3~6학년",detail:"1교시(09:10~09:50) 2-4 · 2교시(10:00~10:40) 1-4 · 3교시(10:50~11:30) 2-3 · 4교시 저학년(12:20~13:00) 3-1 · 5교시(13:10~13:50) 5-1 · 6교시(13:50~14:30) 6-1 · 7교시(14:30~) 사물놀이"}],
   "2026-08-26":[{type:"event",label:"스마트 건강지킴이 2차 측정",place:"슬기관 2",target:"3~6학년",detail:"1교시(09:10~09:50) 2-2 · 2교시(10:00~10:40) 1-1 · 3교시(10:50~11:30) 2-1 · 4교시 고학년(11:40~12:20) 6-2 · 4교시 저학년(12:20~13:00) 3-2 · 5교시(13:10~13:50) 6-3"}],
-  "2026-08-27":[{type:"event",label:"스마트 건강지킴이 2차 측정",place:"슬기관 2",target:"3~6학년",detail:"1교시(09:10~09:50) 1-3 · 2교시(10:00~10:40) 1-2 · 3교시(10:50~11:30) 4-1 · 4교시 고학년(11:40~12:20) 4-2 · 5교시(13:10~13:50) 4-4 · 6교시(13:50~14:30) 음악줄넘기"}]
+  "2026-08-27":[{type:"event",label:"스마트 건강지킴이 2차 측정",place:"슬기관 2",target:"3~6학년",detail:"1교시(09:10~09:50) 1-3 · 2교시(10:00~10:40) 1-2 · 3교시(10:50~11:30) 4-1 · 4교시 고학년(11:40~12:20) 4-2 · 5교시(13:10~13:50) 4-4 · 6교시(13:50~14:30) 음악줄넘기"}],
+  // ── 2027학년도 주요 학사일정 (학교 배부 자료 기준, 2026-12-11 반영) ──
+  "2027-03-01":[{type:"holiday",label:"삼일절"}],
+  "2027-03-02":[{type:"event",label:"입학일 · 2027학년도 1학기 시작"}],
+  "2027-05-01":[{type:"holiday",label:"노동절"}],
+  "2027-05-03":[{type:"holiday",label:"대체공휴일"}],
+  "2027-05-04":[{type:"holiday",label:"재량휴업일"}],
+  "2027-05-05":[{type:"holiday",label:"어린이날"}],
+  "2027-05-13":[{type:"holiday",label:"부처님오신날"}],
+  "2027-05-14":[{type:"holiday",label:"재량휴업일"}],
+  "2027-06-06":[{type:"holiday",label:"현충일"}],
+  "2027-07-17":[{type:"holiday",label:"제헌절"}],
+  "2027-07-19":[{type:"holiday",label:"대체공휴일"}],
+  "2027-07-22":[{type:"vacation",label:"여름방학 시작(~8/17 · 27일)"}],
+  "2027-08-15":[{type:"holiday",label:"광복절"}],
+  "2027-08-16":[{type:"holiday",label:"대체공휴일"}],
+  "2027-08-18":[{type:"event",label:"2학기 시작"}],
+  "2027-09-13":[{type:"holiday",label:"재량휴업일"}],
+  "2027-09-14":[{type:"holiday",label:"추석 연휴"}],
+  "2027-09-15":[{type:"holiday",label:"추석 연휴"}],
+  "2027-09-16":[{type:"holiday",label:"추석 연휴"}],
+  "2027-09-17":[{type:"holiday",label:"재량휴업일"}],
+  "2027-10-03":[{type:"holiday",label:"개천절"}],
+  "2027-10-04":[{type:"holiday",label:"대체공휴일"}],
+  "2027-10-09":[{type:"holiday",label:"한글날"}],
+  "2027-10-11":[{type:"holiday",label:"대체공휴일"}],
+  "2027-12-25":[{type:"holiday",label:"기독탄신일"}],
+  "2027-12-27":[{type:"holiday",label:"대체공휴일"}],
+  "2028-01-01":[{type:"holiday",label:"신정"}],
+  "2028-01-06":[{type:"event",label:"졸업일 · 종업일"}],
+  "2028-01-07":[{type:"vacation",label:"겨울방학 시작(~2/29 · 54일)"}],
+  "2028-01-26":[{type:"holiday",label:"설 연휴"}],
+  "2028-01-27":[{type:"holiday",label:"설 연휴"}],
+  "2028-01-28":[{type:"holiday",label:"설 연휴"}]
 };
 
 const LUNCH = {
@@ -1549,7 +1582,7 @@ function renderHome(){
     {icon:"🦺",label:"안전시니어 출근 캘린더",sub:"12월 근무·휴무 일정 (12/29~31 휴무)",screen:"senior",onclick:"openSenior(SENIOR_CALS.length-1)",wide:true,color:"#7B5E00"},
     {icon:"🤝",label:"늘봄허브 프로그램 신청",sub:"출강 강사 프로그램 신청 체크 (외부 강사 20명)",screen:"hub",onclick:"openHub()",wide:true,color:"#0F766E"},
     {icon:"🩺",label:"요보호자 관리카드",sub:"전학년 보건 정보 (비밀번호 열람)",screen:"health",onclick:"openHealthAll()",wide:true,color:"#B03030"},
-    {icon:"📅",label:"학사일정",sub:"1학기 주요 행사·공휴일",screen:"calendar",color:"#2C5F2E"}
+    {icon:"📅",label:"학사일정",sub:"주요 행사·공휴일 · 2027학년도 일정 포함",screen:"calendar",color:"#2C5F2E"}
   ];
 
   // 오늘 출결 관련 특이사항만 표시
@@ -5151,7 +5184,7 @@ function renderCalendar(){
     <div style="background:var(--green);padding:20px;padding-top:calc(env(safe-area-inset-top,0px)+20px)">
       <button class="back-btn" onclick="goTo('home')">← 홈으로</button>
       <div style="color:#fff;font-size:20px;font-weight:800">학사일정</div>
-      <div style="color:#fff;font-size:12px;opacity:0.7">2026년도 1학기</div>
+      <div style="color:#fff;font-size:12px;opacity:0.7">${m>=2?y:y-1}학년도</div>
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;padding:16px;background:#fff;border-bottom:1px solid var(--border)">
       <button onclick="prevMonth()" style="background:none;border:none;font-size:24px;color:var(--green);cursor:pointer;padding:4px 8px">‹</button>
