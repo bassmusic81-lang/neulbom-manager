@@ -3275,6 +3275,7 @@ function showIdleRoomWizard(){
     const busy = {};
     // 제한된 교실 먼저 추가
     (RESTRICTED[day]||[]).forEach(({room, reason, partial, time})=>{
+      if(time && isEarlyDay(day)){ if(/맞춤형 1교시/.test(reason)) time='13:10~13:50'; else if(/맞춤형 2교시/.test(reason)) time='14:00~14:40'; }   // 12/14~12/30 40분 앞당김
       if(!busy[room]) busy[room]=[];
       busy[room].push({subj:(partial?'🟡 ':'🚫 ')+reason, time:time||(partial?'일부':'13:00~'), type:partial?'부분가능':'사용불가', partial});
     });
