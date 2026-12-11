@@ -1735,6 +1735,9 @@ function renderHome(){
       </button>
     </div>
 
+    <!-- 오늘의 급식 (누르면 주간 급식 메뉴) -->
+    ${lunchHomeCardHtml()}
+
     <!-- 학교 빠른전화 -->
     <div style="padding:8px 16px 0;display:flex;gap:8px;">
       <a href="tel:033-571-5405" style="flex:1;background:#fff;border:1.5px solid #E8EAF6;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:8px;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,0.05);">
@@ -4094,18 +4097,84 @@ function showAfterSchoolPopup(){
   };
 }
 
+// ── 급식 아이콘 (급식 팝업 공용) ──
+function lunchEmoji(m){
+  if(/밥|보|덮밥|볶음밥|국수|면|우동|스파게티/.test(m)) return '🍚';
+  if(/국|찌개|탕|스프|뚝배기/.test(m)) return '🍲';
+  if(/김치|깍두기|나물|무침|겉절이|장아찌|섞박지/.test(m)) return '🥬';
+  if(/구이|볶음|조림|찜|전|튀김|까스|강정|떡갈비/.test(m)) return '🍳';
+  if(/과일|딸기|바나나|사과|메론|키위|참외|귤|포도|망고/.test(m)) return '🍎';
+  if(/케이크|쿠키|타르트|빵|토스트|모닝빵|젤리|요거트|요구르트|펀치|아이스|주스/.test(m)) return '🍰';
+  if(/샐러드/.test(m)) return '🥗';
+  return '🍽';
+}
+
+// ── 홈 '오늘의 급식' 카드 ──
+function lunchHomeCardHtml(){
+  const t=new Date(), tk=_ymd(t), menu=(LUNCH&&LUNCH[tk])||[];
+  const dn=['일','월','화','수','목','금','토'][t.getDay()];
+  return `<div style="padding:8px 16px 0;">
+      <button onclick="showLunchWeek('${tk}')" style="width:100%;background:#fff;border:1.5px solid #F0DFA8;border-radius:14px;padding:11px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,0.06);text-align:left;">
+        <span style="font-size:22px;">🍱</span>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:12px;font-weight:800;color:#B8860B;">오늘의 급식 · ${dn} ${t.getMonth()+1}/${t.getDate()}</div>
+          <div style="font-size:11px;color:${menu.length?'#555':'var(--muted)'};margin-top:3px;line-height:1.5;">${menu.length?menu.map(m=>m.replace(/\([\d.]+\)$/,'')).join(' · '):'오늘은 급식 정보가 없어요'}</div>
+        </div>
+        <span style="font-size:11px;color:#B8860B;font-weight:700;flex-shrink:0;">주간 ›</span>
+      </button>
+    </div>`;
+}
+
+// ── 주간 급식 팝업 (요일 선택 · 이전/다음 주) ──
+function showLunchWeek(key){
+  const base=new Date(key+'T00:00:00'), dow=base.getDay();
+  const mon=new Date(base); mon.setDate(base.getDate()+(dow===6?2:dow===0?1:1-dow));
+  const days=['월','화','수','목','금'].map((d,i)=>{ const x=new Date(mon); x.setDate(mon.getDate()+i); return {d, k:_ymd(x), label:(x.getMonth()+1)+'/'+x.getDate()}; });
+  const sel=days.find(x=>x.k===key)||days.find(x=>LUNCH[x.k])||days[0];
+  const shift=n=>{ const x=new Date(sel.k+'T00:00:00'); x.setDate(x.getDate()+n); return _ymd(x); };
+  const tk=_ymd(new Date());
+  const menu=(LUNCH&&LUNCH[sel.k])||[];
+  const navBtn='background:#FFF5D6;border:1.5px solid #F0C040;border-radius:10px;width:34px;height:44px;font-size:15px;font-weight:800;color:#B8860B;cursor:pointer;flex-shrink:0;';
+  showPopup(`
+    <div style="background:linear-gradient(135deg,#F6A623,#B8860B);padding:16px 18px 14px;border-radius:18px 18px 0 0;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="color:#fff;font-size:17px;font-weight:900;">🍱 급식 메뉴</div>
+          <div style="color:rgba(255,255,255,0.8);font-size:11px;margin-top:2px;">정라초등학교 · ${days[0].label} ~ ${days[4].label}</div>
+        </div>
+        <button onclick="closePopup()" style="background:rgba(255,255,255,0.2);border:none;border-radius:20px;width:32px;height:32px;color:#fff;font-size:15px;cursor:pointer;">✕</button>
+      </div>
+    </div>
+    <div style="padding:12px 16px 0;display:flex;gap:6px;align-items:center;">
+      <button onclick="showLunchWeek('${shift(-7)}')" style="${navBtn}" aria-label="이전 주">‹</button>
+      ${days.map(x=>{ const on=x.k===sel.k, has=!!(LUNCH&&LUNCH[x.k]);
+        return `<button onclick="showLunchWeek('${x.k}')" style="flex:1;min-width:0;background:${on?'#B8860B':'#fff'};color:${on?'#fff':has?'#7A5B00':'#B0B0B0'};border:1.5px solid ${on?'#B8860B':x.k===tk?'#F0C040':'#EEE6D0'};border-radius:10px;height:44px;cursor:pointer;line-height:1.35;">
+          <div style="font-size:11px;font-weight:800;">${x.d}${x.k===tk?' ·오늘':''}</div>
+          <div style="font-size:10px;font-weight:600;">${x.label}</div>
+        </button>`; }).join('')}
+      <button onclick="showLunchWeek('${shift(7)}')" style="${navBtn}" aria-label="다음 주">›</button>
+    </div>
+    <div style="padding:10px 16px 14px;max-height:50vh;overflow-y:auto;">
+      ${menu.length ? menu.map((m,i)=>`
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 0;
+          border-bottom:${i<menu.length-1?'1px solid #F5F0E8':'none'};">
+          <span style="font-size:20px;flex-shrink:0;">${lunchEmoji(m)}</span>
+          <span style="font-size:14px;font-weight:${i===0?'800':'600'};color:${i===0?'#B8860B':'#333'};">${m}</span>
+        </div>`).join('')
+      : `<div style="text-align:center;padding:30px;color:#aaa;">
+          <div style="font-size:36px;margin-bottom:8px;">🚫</div>
+          <div style="font-size:14px;">${sel.d} ${sel.label} 급식 정보가 없습니다</div>
+          <div style="font-size:11px;margin-top:4px;">(공휴일·방학이거나 식단이 아직 등록되지 않았어요)</div>
+        </div>`}
+    </div>
+    <div style="padding:0 16px 14px;">
+      <button onclick="closePopup()" style="width:100%;background:#FFF5D6;border:1.5px solid #F0C040;border-radius:10px;padding:10px;font-size:13px;font-weight:700;color:#B8860B;cursor:pointer;">닫기</button>
+    </div>
+  `);
+}
+
 function showLunchPopup(dateLabel, key){
   const menu = LUNCH&&LUNCH[key]||[];
-  const lunchEmoji = m=>{
-    if(/밥|보|덮밥|볶음밥|국수|면|우동|스파게티/.test(m)) return '🍚';
-    if(/국|찌개|탕|스프|뚝배기/.test(m)) return '🍲';
-    if(/김치|깍두기|나물|무침|겉절이|장아찌|섞박지/.test(m)) return '🥬';
-    if(/구이|볶음|조림|찜|전|튀김|까스|강정|떡갈비/.test(m)) return '🍳';
-    if(/과일|딸기|바나나|사과|메론|키위|참외|귤|포도|망고/.test(m)) return '🍎';
-    if(/케이크|쿠키|타르트|빵|토스트|모닝빵|젤리|요거트|요구르트|펀치|아이스|주스/.test(m)) return '🍰';
-    if(/샐러드/.test(m)) return '🥗';
-    return '🍽';
-  };
 
   showPopup(`
     <div style="background:linear-gradient(135deg,#F6A623,#B8860B);padding:16px 18px 14px;border-radius:18px 18px 0 0;">
