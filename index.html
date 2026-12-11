@@ -4154,7 +4154,7 @@ function showLunchWeek(key){
         </button>`; }).join('')}
       <button onclick="showLunchWeek('${shift(7)}')" style="${navBtn}" aria-label="다음 주">›</button>
     </div>
-    <div style="padding:10px 16px 14px;max-height:50vh;overflow-y:auto;">
+    <div style="padding:10px 16px 14px;min-height:min(290px,50vh);max-height:50vh;overflow-y:auto;box-sizing:border-box;">
       ${menu.length ? menu.map((m,i)=>`
         <div style="display:flex;align-items:center;gap:10px;padding:9px 0;
           border-bottom:${i<menu.length-1?'1px solid #F5F0E8':'none'};">
