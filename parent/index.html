@@ -406,6 +406,7 @@ const SEM2_ENROLL_CHANGES = {
   "1-3|이산":   [{from:"2026-12-14", p1:true, p2:true,  mode:"STD"}],  // 12/14(월)부터 월~금 1·2교시 모두 (이전: 수 1·2교시 · 그 외 1교시)
   "1-4|유명환": [{from:"2026-12-14", p1:true, p2:false, mode:"P1"}],   // 12/14(월)부터 월~금 1교시만 (이전: 수 1교시 종이접기만)
   "1-3|이다은": [{from:"2026-12-14", p1:true, p2:false, mode:"P1"}],   // 12/14(월)부터 월~금 1교시만 (단축수업 기간 · 이전: 수 1교시만)
+  "1-3|최우찬": [{from:"2026-12-14", p1:true, p2:true, mode:"STD"}, {from:"2026-12-29", p1:true, p2:true, mode:"MON1"}],   // 12/14·12/21·12/28(월) 2교시까지 수강 (평소 월요일은 1교시만)
 };
 function _enrDk(day, mon){ const i=['월','화','수','목','금'].indexOf(day); const d=new Date(mon||curWeekMon()); if(i>0) d.setDate(d.getDate()+i); return _ymd(d); }
 function enrollAt(key, dk){
