@@ -463,6 +463,7 @@ function isEarlyDate(dk){ return !!dk && dk>=EARLY_FROM && dk<=EARLY_TO; }
 function _ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function curWeekMon(){ const t=new Date(),dow=t.getDay(); const diff=dow===6?2:dow===0?1:1-dow; const m=new Date(t); m.setDate(t.getDate()+diff); return m; }
 function isEarlyDay(day, mon){ const i=['월','화','수','목','금'].indexOf(day); if(i<0) return false; const d=new Date(mon||curWeekMon()); d.setDate(d.getDate()+i); return isEarlyDate(_ymd(d)); }
+function compPer(day){ return isEarlyDay(day)?1:0; }   // 컴퓨터 방과후(화·목 13:50~14:50) 자리: 평소 맞춤형 1교시 · 12/14~12/30 단축기간은 맞춤형 1교시 후 이동(2교시 자리)
 
 // ─── 7월 단축수업 기간 맞춤형 시간 변경 (7월 시간표 변경 안내) ───
 // 7/14(화): 1학년만 1교시 13:10 시작 (2교시는 평소 14:40)
@@ -1768,13 +1769,15 @@ function getStudentSchedule(stu){
     let s1=daysc[0], s2=daysc[1];
     // 방과후 컴퓨터(꼬물이): 화·목 13:50~14:50 → 1교시 맞춤형 대신 컴퓨터
     const isComp=(day==='화'||day==='목') && COMPUTER_AB.has(stu.clsKey+'|'+nm);
-    if(isComp) s1='컴퓨터(방과후)';
+    const compLate=isComp && isEarlyDay(day);   // 12/14~12/30: 맞춤형 1교시 후 컴퓨터(2교시 자리)
+    if(isComp && !compLate) s1='컴퓨터(방과후)';
+    if(compLate) s2='컴퓨터(방과후)';
     // 화요일 로봇과학 (1학기 명단 유지: A반 1교시 · B반 2교시 · 전담교실 1)
     if(day==='화' && isRobotA) s1='로봇과학A';
     if(day==='화' && isRobotB) s2='로봇과학B';
     if((has(0)||(day==='화'&&isRobotA)||s1==='컴퓨터(방과후)') && s1 && s1!=='—')
       items.push({subj:s1,label:s1.replace('로봇과학A','로봇과학 A반'),session:'맞춤형 1교시',time:t1,emoji:getEmoji(s1)});
-    if((has(1)||(day==='화'&&isRobotB)) && s2 && s2!=='—')
+    if((has(1)||(day==='화'&&isRobotB)||(compLate&&s2==='컴퓨터(방과후)')) && s2 && s2!=='—')
       items.push({subj:s2,label:s2.replace('로봇과학B','로봇과학 B반'),session:'맞춤형 2교시',time:t2,emoji:getEmoji(s2)});
     result[day]=items;
   });
@@ -3239,7 +3242,7 @@ function renderTimetableSemester(){
         }
         function _pickCore(day, per){
           const sess = per===0?'맞춤형 1교시':'맞춤형 2교시';
-          const isComp=(day==='화'||day==='목') && per===0 && COMPUTER_AB.has(s.clsKey+'|'+nm);
+          const isComp=(day==='화'||day==='목') && per===compPer(day) && COMPUTER_AB.has(s.clsKey+'|'+nm) && !(day==='화'&&per===1&&robotB);
           if(isComp) return `<td onclick="showPlace('컴퓨터(방과후)','1동 1층 컴퓨터실 · 13:50~14:50','${day}','방과후')" style="border:2.5px dashed #0E4C5F;padding:6px 5px;background:#DFF0F5;text-align:center;border-radius:8px;cursor:pointer;"><b style="font-size:12.5px;color:#0E4C5F;">💻 컴퓨터</b><div style="font-size:8px;color:#0E4C5FAA;font-weight:700;margin-top:2px;">방과후 13:50~14:50</div></td>`;
           if(day==='화'&&per===0&&robotA) return robotCell('A').replace('<td ', `<td onclick="showPlace('로봇과학 A반','2동 1층 전담교실 1','화','${sess}')" `).replace('text-align:center;','text-align:center;cursor:pointer;');
           if(day==='화'&&per===1&&robotB) return robotCell('B').replace('<td ', `<td onclick="showPlace('로봇과학 B반','2동 1층 전담교실 1','화','${sess}')" `).replace('text-align:center;','text-align:center;cursor:pointer;');

@@ -615,6 +615,7 @@ function isEarlyDate(dk){ return !!dk && dk>=EARLY_FROM && dk<=EARLY_TO; }
 function _ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function curWeekMon(){ const t=new Date(),dow=t.getDay(); const diff=dow===6?2:dow===0?1:1-dow; const m=new Date(t); m.setDate(t.getDate()+diff); return m; }
 function isEarlyDay(day, mon){ const i=['월','화','수','목','금'].indexOf(day); if(i<0) return false; const d=new Date(mon||curWeekMon()); d.setDate(d.getDate()+i); return isEarlyDate(_ymd(d)); }
+function compPer(day){ return isEarlyDay(day)?1:0; }   // 컴퓨터 방과후(화·목 13:50~14:50) 자리: 평소 맞춤형 1교시 · 12/14~12/30 단축기간은 맞춤형 1교시 후 이동(2교시 자리)
 function earlyBanner(){
   const tk=todayKey();
   if(!(tk>='2026-12-07'&&tk<=EARLY_TO)) return '';
@@ -659,7 +660,7 @@ function getSessRoster(subj,day){
     const s1=[],s2=[];
     if(day==="화"||day==="목"){
       for(const s of STUDENTS){
-        if(COMPUTER_AB.has(s.clsKey+'|'+s.name.replace(/\s+/g,''))) s1.push(s);
+        if(COMPUTER_AB.has(s.clsKey+'|'+s.name.replace(/\s+/g,''))) (isEarlyDay(day)?s2:s1).push(s);   // 단축기간은 맞춤형 1교시 후
       }
       const srt=(a,b)=>a.grade!==b.grade?a.grade-b.grade:a.cls!==b.cls?a.cls-b.cls:(a.num||99)-(b.num||99);
       s1.sort(srt);
@@ -695,8 +696,9 @@ function getSessRoster(subj,day){
       }
     }
     const compAB = (day==='화'||day==='목') && COMPUTER_AB.has(stu.clsKey+'|'+nm);
-    if(has(0) && !robotA && !compAB && ds[0]===subj) s1.push(stu);
-    if(has(1) && !robotB && ds[1]===subj) s2.push(stu);
+    const compLate = compAB && isEarlyDay(day);   // 12/14~12/30: 맞춤형 1교시 후 컴퓨터(2교시 자리)
+    if(has(0) && !robotA && !(compAB && !compLate) && ds[0]===subj) s1.push(stu);
+    if(has(1) && !robotB && !compLate && ds[1]===subj) s2.push(stu);
   }
   const srt=(a,b)=>a.grade!==b.grade?a.grade-b.grade:a.cls!==b.cls?a.cls-b.cls:(a.num||99)-(b.num||99);
   s1.sort(srt); s2.sort(srt);
@@ -2225,9 +2227,12 @@ function showStuSchedulePopup(stuId){
     if(d==='화' && robotB) s2='로봇과학B';
     const slots=[];
     const compAB=(d==='화'||d==='목') && COMPUTER_AB.has(stu.clsKey+'|'+nm);
-    if(compAB) slots.push('컴퓨터(방과후)');
+    const compLate=compAB && isEarlyDay(d);   // 12/14~12/30: 맞춤형 1교시 후 컴퓨터(2교시 자리)
+    if(compAB && !compLate) slots.push('컴퓨터(방과후)');
     else if((has(d,0)||(d==='화'&&robotA)) && s1 && s1!=='—') slots.push(s1);
-    if((has(d,1)||(d==='화'&&robotB)) && s2 && s2!=='—') slots.push(s2);
+    if(d==='화'&&robotB && s2 && s2!=='—') slots.push(s2);
+    else if(compLate) slots.push('컴퓨터(방과후)');
+    else if(has(d,1) && s2 && s2!=='—') slots.push(s2);
     const chips = slots.length ? slots.map(s=>{
       const _e = d==='수'||isEarlyDay(d);
       const t1 = _e?'13:10':'13:50', t2 = _e?'14:00':'14:40';
