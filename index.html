@@ -5468,7 +5468,7 @@ function hubDaycareHtml(){
       <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:900;color:#222;">${c}${hubBadge(k,t?t.slice(12):'')}${hubSmsTag(n)}</div>
       <div style="font-size:11px;color:#777;">${n}${t?' · '+t.slice(0,11):''}${hubTelHtml(n)}</div></div></div>`).join('');
   return `<div style="font-size:13.5px;font-weight:900;color:#1F3864;margin:14px 0 2px;">🏫 2027 돌봄교실 맞춤형 신청 ${HUB_DAYCARE.length-preN}건</div>
-    <div style="font-size:11px;color:#777;margin-bottom:7px;">승인완료 ${okN} · 미승인 ${noN} · 승인 대기 ${HUB_DAYCARE.length-okN-noN-preN}${preN?` · 신청 없이 출강 예정 ${preN}`:''} (12/14 10:48 허브 조회 기준 · 12/11 09:33 숲체험 금요일 배정 반영)</div>${rows}`;
+    <div style="font-size:11px;color:#777;margin-bottom:7px;">승인완료 ${okN} · 미승인 ${noN} · 승인 대기 ${HUB_DAYCARE.length-okN-noN-preN}${preN?` · 신청 없이 출강 예정 ${preN}`:''} (12/15 09:21 허브 조회 기준 · 12/11 09:33 숲체험 금요일 배정 반영)</div>${rows}`;
 }
 let hubOnlyLeft=false;
 function hubLoad(){ let st; try{ st=JSON.parse(localStorage.getItem(HUB_KEY)||'{}')||{}; }catch(e){ st=window._hubMem||{}; } return Object.assign({},HUB_SEED,st); }
