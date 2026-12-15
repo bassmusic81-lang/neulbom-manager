@@ -463,7 +463,10 @@ function isEarlyDate(dk){ return !!dk && dk>=EARLY_FROM && dk<=EARLY_TO; }
 function _ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function curWeekMon(){ const t=new Date(),dow=t.getDay(); const diff=dow===6?2:dow===0?1:1-dow; const m=new Date(t); m.setDate(t.getDate()+diff); return m; }
 function isEarlyDay(day, mon){ const i=['월','화','수','목','금'].indexOf(day); if(i<0) return false; const d=new Date(mon||curWeekMon()); d.setDate(d.getDate()+i); return isEarlyDate(_ymd(d)); }
-function compPer(day){ return isEarlyDay(day)?1:0; }   // 컴퓨터 방과후(화·목 13:50~14:50) 자리: 평소 맞춤형 1교시 · 12/14~12/30 단축기간은 맞춤형 1교시 후 이동(2교시 자리)
+const COMP_EARLY_FROM="2026-12-17";   // 12/17(목)부터 단축기간 화·목 컴퓨터 13:10~13:50 (맞춤형 1교시 자리) → 끝나고 맞춤형 2교시 참여
+function compLateDay(day, mon){ const i=['월','화','수','목','금'].indexOf(day); if(i<0) return false; const d=new Date(mon||curWeekMon()); d.setDate(d.getDate()+i); const k=_ymd(d); return isEarlyDate(k) && k<COMP_EARLY_FROM; }   // 12/14~12/16 단축기간: 맞춤형 1교시 후 컴퓨터(13:50~14:50, 2교시 자리)
+function compTime(day, mon){ return (isEarlyDay(day,mon)&&!compLateDay(day,mon))?'13:10~13:50':'13:50~14:50'; }   // 컴퓨터(꼬물이) 수업 시간
+function compPer(day){ return compLateDay(day)?1:0; }   // 컴퓨터 방과후(화·목) 자리: 평소·12/17~12/30은 맞춤형 1교시 · 12/14~12/16은 맞춤형 1교시 후 이동(2교시 자리)
 
 // ─── 7월 단축수업 기간 맞춤형 시간 변경 (7월 시간표 변경 안내) ───
 // 7/14(화): 1학년만 1교시 13:10 시작 (2교시는 평소 14:40)
@@ -1457,6 +1460,7 @@ function getMonthlyThemeInfo(dateObj){
 }
 
 const NOTICES = [
+  {date:"2026-12-15", title:"💻 [12/17~] 1~2학년 컴퓨터 강좌 시간 변경 안내", body:"단축수업으로 인해 12월 17일(목)부터 매주 화·목요일 컴퓨터 강좌 수업 시간이 변경됩니다.\n\n■ 대상: 1~2학년 컴퓨터 강좌 수강생\n■ 변경 시간: 13:10 ~ 13:50 (매주 화, 목)\n■ 장소: 1동 1층 컴퓨터실\n\n※ 컴퓨터 수업이 끝나면 맞춤형 2교시(14:00~14:40)에 참여합니다.\n\n문의: 늘봄지원실 (☎ 033-571-5300)\n감사합니다."},
   {date:"2026-12-07", onlyGrade:2, title:"💻 [12/22] 창의코딩 휴강 → 영어야놀자 대체 안내", body:"12월 22일(화) 창의코딩 수업이 휴강되어 영어야놀자 수업으로 대체 운영합니다.\n\n· 1교시(13:10~13:50) 2-3반 창의코딩 수강생\n· 2교시(14:00~14:40) 2-2반 창의코딩 수강생\n· 장소: 1동 1층 영어체험실 (평소 컴퓨터실 아님)\n· 강사: 권효주 선생님\n\n※ 같은 시간 로봇과학 수강생은 평소대로 수업합니다.\n※ 12/14~12/30 40분 앞당김 기간이라 하교 시각은 1교시 13:50 · 2교시 14:40입니다.\n교실이 바뀌므로 자녀에게 한 번 더 일러 주시기 바랍니다.\n\n· 문의: 늘봄지원실 033-571-5300", important:true},
   {date:"2026-12-07", title:"⏰ [12/14~12/30] 맞춤형 수업 시간 40분 앞당김 안내", body:"12월 14일(월)부터 1·2학년이 4교시까지만 수업함에 따라 맞춤형 프로그램 시작 시간을 40분 앞당깁니다.\n\n■ 기간: 12. 14.(월) ~ 12. 30.(수)\n■ 시간: 1교시 13:10~13:50 · 2교시 14:00~14:40 (월~금 같음)\n■ 하교: 2교시까지 참여 14:40 · 1교시만 참여 13:50\n\n※ 수요일은 지금과 같습니다.\n※ 강좌와 수업 장소는 그대로입니다.\n※ 학원 차량·보호자 마중 시간을 40분 앞당겨 주세요.\n\n시간표 탭에서 12/14 주부터 바뀐 시간을 확인할 수 있습니다.\n\n· 문의: 늘봄지원실 033-571-5300", important:true},
   {date:"2026-12-07", onlyGrade:2, title:"🎬 [12/7~12/11] 2학년 맞춤형 수업 전 특별활동 안내", body:"12월 7일(월)부터 맞춤형 프로그램을 수강하는 2학년 학생은 수업 전에 특별활동(영화감상) 시간을 갖습니다.\n\n■ 요일·시간: 월·화·목·금 13:10~13:50\n■ 이후: 특별활동을 마치고 맞춤형 1교시(13:50~14:30) 수업 장소로 이동합니다.\n■ 수요일: 평소대로 13:10에 맞춤형 1교시를 시작합니다.\n■ 기간: 12/11(금)까지 — 12/14(월)부터는 맞춤형이 13:10에 시작합니다.\n\n※ 이번 주 맞춤형 수업 시간과 하교 시각은 평소와 같습니다.\n\n· 문의: 늘봄지원실 033-571-5300", important:true},
@@ -1769,7 +1773,7 @@ function getStudentSchedule(stu){
     let s1=daysc[0], s2=daysc[1];
     // 방과후 컴퓨터(꼬물이): 화·목 13:50~14:50 → 1교시 맞춤형 대신 컴퓨터
     const isComp=(day==='화'||day==='목') && COMPUTER_AB.has(stu.clsKey+'|'+nm);
-    const compLate=isComp && isEarlyDay(day);   // 12/14~12/30: 맞춤형 1교시 후 컴퓨터(2교시 자리)
+    const compLate=isComp && compLateDay(day);   // 12/14~12/16: 맞춤형 1교시 후 컴퓨터(2교시 자리) · 12/17~ 13:10~13:50 컴퓨터 후 2교시
     if(isComp && !compLate) s1='컴퓨터(방과후)';
     if(compLate) s2='컴퓨터(방과후)';
     // 화요일 로봇과학 (1학기 명단 유지: A반 1교시 · B반 2교시 · 전담교실 1)
@@ -3243,7 +3247,7 @@ function renderTimetableSemester(){
         function _pickCore(day, per){
           const sess = per===0?'맞춤형 1교시':'맞춤형 2교시';
           const isComp=(day==='화'||day==='목') && per===compPer(day) && COMPUTER_AB.has(s.clsKey+'|'+nm) && !(day==='화'&&per===1&&robotB);
-          if(isComp) return `<td onclick="showPlace('컴퓨터(방과후)','1동 1층 컴퓨터실 · 13:50~14:50','${day}','방과후')" style="border:2.5px dashed #0E4C5F;padding:6px 5px;background:#DFF0F5;text-align:center;border-radius:8px;cursor:pointer;"><b style="font-size:12.5px;color:#0E4C5F;">💻 컴퓨터</b><div style="font-size:8px;color:#0E4C5FAA;font-weight:700;margin-top:2px;">방과후 13:50~14:50</div></td>`;
+          if(isComp) return `<td onclick="showPlace('컴퓨터(방과후)','1동 1층 컴퓨터실 · ${compTime(day)}','${day}','방과후')" style="border:2.5px dashed #0E4C5F;padding:6px 5px;background:#DFF0F5;text-align:center;border-radius:8px;cursor:pointer;"><b style="font-size:12.5px;color:#0E4C5F;">💻 컴퓨터</b><div style="font-size:8px;color:#0E4C5FAA;font-weight:700;margin-top:2px;">방과후 13:50~14:50</div></td>`;
           if(day==='화'&&per===0&&robotA) return robotCell('A').replace('<td ', `<td onclick="showPlace('로봇과학 A반','2동 1층 전담교실 1','화','${sess}')" `).replace('text-align:center;','text-align:center;cursor:pointer;');
           if(day==='화'&&per===1&&robotB) return robotCell('B').replace('<td ', `<td onclick="showPlace('로봇과학 B반','2동 1층 전담교실 1','화','${sess}')" `).replace('text-align:center;','text-align:center;cursor:pointer;');
           if(!has(day,per)) return dashCell;
@@ -4024,7 +4028,7 @@ function showPlace(subj, place, day, session, reason){
   };
   let _pmon; try{ _pmon=getWeekMonByOffset(STATE.viewWeekOffset||0); }catch(e){ _pmon=curWeekMon(); }
   const _pe = day==='수' || isEarlyDay(day,_pmon);   // 12/14~12/30 40분 앞당김
-  const time = session==='방과후' ? '13:50 ~ 14:50' : session.includes('1교시')
+  const time = session==='방과후' ? compTime(day,_pmon).replace('~',' ~ ') : session.includes('1교시')
     ? (_pe?'13:10 ~ 13:50':'13:50 ~ 14:30')
     : (_pe?'14:00 ~ 14:40':'14:40 ~ 15:20');
   STATE.placePopup={subj,place,day,session,color,time,reason:reason||null};

@@ -615,7 +615,10 @@ function isEarlyDate(dk){ return !!dk && dk>=EARLY_FROM && dk<=EARLY_TO; }
 function _ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function curWeekMon(){ const t=new Date(),dow=t.getDay(); const diff=dow===6?2:dow===0?1:1-dow; const m=new Date(t); m.setDate(t.getDate()+diff); return m; }
 function isEarlyDay(day, mon){ const i=['월','화','수','목','금'].indexOf(day); if(i<0) return false; const d=new Date(mon||curWeekMon()); d.setDate(d.getDate()+i); return isEarlyDate(_ymd(d)); }
-function compPer(day){ return isEarlyDay(day)?1:0; }   // 컴퓨터 방과후(화·목 13:50~14:50) 자리: 평소 맞춤형 1교시 · 12/14~12/30 단축기간은 맞춤형 1교시 후 이동(2교시 자리)
+const COMP_EARLY_FROM="2026-12-17";   // 12/17(목)부터 단축기간 화·목 컴퓨터 13:10~13:50 (맞춤형 1교시 자리) → 끝나고 맞춤형 2교시 참여
+function compLateDay(day, mon){ const i=['월','화','수','목','금'].indexOf(day); if(i<0) return false; const d=new Date(mon||curWeekMon()); d.setDate(d.getDate()+i); const k=_ymd(d); return isEarlyDate(k) && k<COMP_EARLY_FROM; }   // 12/14~12/16 단축기간: 맞춤형 1교시 후 컴퓨터(13:50~14:50, 2교시 자리)
+function compTime(day, mon){ return (isEarlyDay(day,mon)&&!compLateDay(day,mon))?'13:10~13:50':'13:50~14:50'; }   // 컴퓨터(꼬물이) 수업 시간
+function compPer(day){ return compLateDay(day)?1:0; }   // 컴퓨터 방과후(화·목) 자리: 평소·12/17~12/30은 맞춤형 1교시 · 12/14~12/16은 맞춤형 1교시 후 이동(2교시 자리)
 function earlyBanner(){
   const tk=todayKey();
   if(!(tk>='2026-12-07'&&tk<=EARLY_TO)) return '';
@@ -660,7 +663,7 @@ function getSessRoster(subj,day){
     const s1=[],s2=[];
     if(day==="화"||day==="목"){
       for(const s of STUDENTS){
-        if(COMPUTER_AB.has(s.clsKey+'|'+s.name.replace(/\s+/g,''))) (isEarlyDay(day)?s2:s1).push(s);   // 단축기간은 맞춤형 1교시 후
+        if(COMPUTER_AB.has(s.clsKey+'|'+s.name.replace(/\s+/g,''))) (compLateDay(day)?s2:s1).push(s);   // 12/14~12/16은 맞춤형 1교시 후 · 12/17~ 13:10~13:50(1교시 자리)
       }
       const srt=(a,b)=>a.grade!==b.grade?a.grade-b.grade:a.cls!==b.cls?a.cls-b.cls:(a.num||99)-(b.num||99);
       s1.sort(srt);
@@ -696,7 +699,7 @@ function getSessRoster(subj,day){
       }
     }
     const compAB = (day==='화'||day==='목') && COMPUTER_AB.has(stu.clsKey+'|'+nm);
-    const compLate = compAB && isEarlyDay(day);   // 12/14~12/30: 맞춤형 1교시 후 컴퓨터(2교시 자리)
+    const compLate = compAB && compLateDay(day);   // 12/14~12/16: 맞춤형 1교시 후 컴퓨터(2교시 자리) · 12/17~ 1교시 자리
     if(has(0) && !robotA && !(compAB && !compLate) && ds[0]===subj) s1.push(stu);
     if(has(1) && !robotB && !compLate && ds[1]===subj) s2.push(stu);
   }
@@ -1609,7 +1612,7 @@ function renderTimetable_inner(){
   const HOLI_LIST=[['9/24(목)~9/25(금)','추석 연휴'],['10/5(월)','개천절 대체휴일'],['10/9(금)','한글날'],['12/25(금)','성탄절'],['12/31(목)','종업식'],['1/1(금)','신정']];
   return `
     <div style="background:linear-gradient(150deg,${c},${c}CC);padding:52px 20px 18px;">
-      <div style="color:rgba(255,255,255,.85);font-size:12px;font-weight:900;">📅 2학기 주간 시간표 · 8/20(목) 개강${subj==="컴퓨터"?' · 방과후 화·목 13:50~14:50':''}</div>
+      <div style="color:rgba(255,255,255,.85);font-size:12px;font-weight:900;">📅 2학기 주간 시간표 · 8/20(목) 개강${subj==="컴퓨터"?' · 방과후 화·목 '+compTime('화'):''}</div>
       <div style="color:#fff;font-size:21px;font-weight:900;margin-top:3px;">${subjEmoji(subj)} ${subj}</div>
       <div style="color:rgba(255,255,255,.9);font-size:12px;margin-top:4px;">주 ${totalSess}세션 · 셀을 누르면 수강 명단이 열립니다</div>
       <div style="display:flex;align-items:center;gap:8px;margin-top:10px;">
@@ -2227,7 +2230,7 @@ function showStuSchedulePopup(stuId){
     if(d==='화' && robotB) s2='로봇과학B';
     const slots=[];
     const compAB=(d==='화'||d==='목') && COMPUTER_AB.has(stu.clsKey+'|'+nm);
-    const compLate=compAB && isEarlyDay(d);   // 12/14~12/30: 맞춤형 1교시 후 컴퓨터(2교시 자리)
+    const compLate=compAB && compLateDay(d);   // 12/14~12/16: 맞춤형 1교시 후 컴퓨터(2교시 자리) · 12/17~ 1교시 자리
     if(compAB && !compLate) slots.push('컴퓨터(방과후)');
     else if((has(d,0)||(d==='화'&&robotA)) && s1 && s1!=='—') slots.push(s1);
     if(d==='화'&&robotB && s2 && s2!=='—') slots.push(s2);
