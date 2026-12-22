@@ -2754,6 +2754,15 @@ const VAC_NOTICE = {"W1": ["🏫 <b>1/8·1/22·2/5(금)</b> 유치원 나리실 
 const VAC_COMMON_NOTICE = "📅 <b>2/8(월)·2/9(화)</b> 설 연휴·대체공휴일로 운영하지 않습니다.";
 // ─── 겨울방학 수업 지도 (늘봄실장 제작 · 12/22) — 겨울방학이 끝나는 2/12까지 버튼 표시 ───
 const WINTER_MAP_URL = "https://jeongra-winter-2026.netlify.app/";
+function winterMapOn(){ return todayKey() <= "2027-02-12"; }
+function openWinterMap(){ window.open(WINTER_MAP_URL,'_blank'); }
+// 시간표의 수업 장소 줄 — 누르면 겨울방학 수업 지도가 열림 (지도 표시 기간이 지나면 글자만)
+function mapPlace(place, col){
+  if(!winterMapOn()) return `<div style="font-size:11.5px;color:${col||'#556'};margin-top:2px;">📍 ${place}</div>`;
+  return `<div onclick="event.stopPropagation();openWinterMap()" style="display:flex;align-items:center;gap:7px;font-size:11.5px;color:${col||'#556'};margin-top:2px;padding:3px 0;cursor:pointer;">
+    <span>📍 <span style="text-decoration:underline;text-underline-offset:2px;">${place}</span></span>
+    <span style="flex-shrink:0;font-size:10.5px;font-weight:900;color:#1F3864;background:#E1EAF6;border-radius:999px;padding:2px 8px;">🗺️ 지도 ›</span></div>`;
+}
 function winterMapBtn(mg){
   if(todayKey() > "2027-02-12") return '';
   return `<div onclick="window.open(WINTER_MAP_URL,'_blank')" style="margin:${mg||'0 0 12px'};background:#1F3864;border-radius:14px;padding:13px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,0.12);">
@@ -2796,13 +2805,13 @@ function renderSummerTimetable(s, sum, preview){
       body=`<div style="border-left:4px solid #CFC8BC;background:#F7F5F1;border-radius:9px;padding:9px 11px;">
         <div style="font-size:10px;font-weight:900;color:#8A8276;">09:10~10:40</div>
         <div style="font-size:14px;font-weight:800;margin-top:2px;color:#6B6358;">돌봄교실 활동</div>
-        <div style="font-size:11.5px;color:#888;margin-top:2px;">📍 ${sum.room==='돌봄1교실'?'돌봄교실 1':'돌봄교실 2'}</div></div>`;
+        ${mapPlace(sum.room==='돌봄1교실'?'돌봄교실 1':'돌봄교실 2','#888')}</div>`;
     } else if(day.yeon){
       const it=day.yeon;
       body=`<div style="border-left:4px solid ${cc};background:${cc}12;border-radius:9px;padding:9px 11px;">
         <div style="font-size:10px;font-weight:900;color:${cc};">1·2교시 연속 · 09:10~10:40</div>
         <div style="font-size:15px;font-weight:900;margin-top:2px;">${it.name}</div>
-        <div style="font-size:11.5px;color:#556;margin-top:2px;">📍 ${summerPlace(it.place)}</div></div>`;
+        ${mapPlace(summerPlace(it.place))}</div>`;
     } else {
       body=[['p1','1교시 · 09:10~09:50'],['p2','2교시 · 10:00~10:40']].map(([k,t])=>{
         const it=day[k];
@@ -2812,7 +2821,7 @@ function renderSummerTimetable(s, sum, preview){
         return `<div style="border-left:4px solid ${cc};background:${cc}12;border-radius:9px;padding:8px 11px;margin-bottom:6px;">
           <div style="font-size:10px;font-weight:900;color:${cc};">${t}</div>
           <div style="font-size:14.5px;font-weight:900;margin-top:2px;">${it.name}</div>
-          <div style="font-size:11.5px;color:#556;margin-top:2px;">📍 ${summerPlace(it.place)}</div>${it.join?`<div style="font-size:10.5px;color:${cc};font-weight:900;margin-top:2px;">👥 ${it.join}</div>`:''}</div>`;
+          ${mapPlace(summerPlace(it.place))}${it.join?`<div style="font-size:10.5px;color:${cc};font-weight:900;margin-top:2px;">👥 ${it.join}</div>`:''}</div>`;
       }).join('');
     }
     return `<div style="background:#fff;border:1px solid #eee;border-radius:13px;padding:11px 12px;margin-bottom:9px;">
@@ -3023,7 +3032,8 @@ function renderTimetableSemester(){
           <div style="font-size:12px;color:#888;margin-bottom:4px;">🕐 수업 시간</div>
           <div style="font-size:24px;font-weight:900;color:${pp.color||gc};letter-spacing:-0.5px;">${pp.time}</div>
           <div style="font-size:12px;color:#888;margin:14px 0 4px;">📍 수업 장소</div>
-          <div style="font-size:20px;font-weight:900;color:#333;">${pp.place}</div>
+          <div ${winterMapOn()?'onclick="openWinterMap()"':''} style="font-size:20px;font-weight:900;color:#333;${winterMapOn()?'cursor:pointer;':''}">${pp.place}</div>
+          ${winterMapOn()?`<button onclick="openWinterMap()" style="margin-top:10px;width:100%;background:#1F3864;border:none;border-radius:12px;padding:12px;font-size:14px;font-weight:800;color:#fff;cursor:pointer;">🗺️ 지도에서 위치 보기</button>`:''}
           ${pp.reason?`
           <div style="margin-top:12px;background:#FFF3E0;border:1px solid #FFB74D;border-radius:10px;padding:10px 12px;">
             <div style="font-size:11px;color:#E65100;font-weight:800;margin-bottom:3px;">⚠️ 일시 대체 수업</div>
