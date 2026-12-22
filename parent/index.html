@@ -2755,11 +2755,20 @@ const VAC_COMMON_NOTICE = "📅 <b>2/8(월)·2/9(화)</b> 설 연휴·대체공�
 // ─── 겨울방학 수업 지도 (늘봄실장 제작 · 12/22) — 겨울방학이 끝나는 2/12까지 버튼 표시 ───
 const WINTER_MAP_URL = "https://jeongra-winter-2026.netlify.app/";
 function winterMapOn(){ return todayKey() <= "2027-02-12"; }
-function openWinterMap(){ window.open(WINTER_MAP_URL,'_blank'); }
+// 장소 이름 → 지도 사이트의 교실 값 (지도 주소 뒤에 ?room=값 으로 붙임 · 지도에 없는 장소는 첫 화면)
+const WINTER_MAP_ROOMS = [['과학실2','science2'],['과학실1','science1'],['나리실','nari'],['다목적강당','hall'],['다목적실','multi'],['늘봄교실1','neul1'],['늘봄교실2','neul2'],['전담교실1','special1'],['전담교실2','special2'],['영어체험실','english'],['돌봄교실1','care1'],['돌봄교실2','care2']];
+function winterMapRoom(place){
+  const p=String(place||'').replace(/\s+/g,'');
+  if(/^운동장/.test(p)) return '';
+  const f=WINTER_MAP_ROOMS.find(([k])=>p.includes(k));
+  return f?f[1]:'';
+}
+function winterMapUrl(room){ return WINTER_MAP_URL+(room?'?room='+room:''); }
+function openWinterMap(room){ window.open(winterMapUrl(room),'_blank'); }
 // 시간표의 수업 장소 줄 — 누르면 겨울방학 수업 지도가 열림 (지도 표시 기간이 지나면 글자만)
 function mapPlace(place, col){
   if(!winterMapOn()) return `<div style="font-size:11.5px;color:${col||'#556'};margin-top:2px;">📍 ${place}</div>`;
-  return `<div onclick="event.stopPropagation();openWinterMap()" style="display:flex;align-items:center;gap:7px;font-size:11.5px;color:${col||'#556'};margin-top:2px;padding:3px 0;cursor:pointer;">
+  return `<div onclick="event.stopPropagation();openWinterMap('${winterMapRoom(place)}')" style="display:flex;align-items:center;gap:7px;font-size:11.5px;color:${col||'#556'};margin-top:2px;padding:3px 0;cursor:pointer;">
     <span>📍 <span style="text-decoration:underline;text-underline-offset:2px;">${place}</span></span>
     <span style="flex-shrink:0;font-size:10.5px;font-weight:900;color:#1F3864;background:#E1EAF6;border-radius:999px;padding:2px 8px;">🗺️ 지도 ›</span></div>`;
 }
@@ -3032,8 +3041,8 @@ function renderTimetableSemester(){
           <div style="font-size:12px;color:#888;margin-bottom:4px;">🕐 수업 시간</div>
           <div style="font-size:24px;font-weight:900;color:${pp.color||gc};letter-spacing:-0.5px;">${pp.time}</div>
           <div style="font-size:12px;color:#888;margin:14px 0 4px;">📍 수업 장소</div>
-          <div ${winterMapOn()?'onclick="openWinterMap()"':''} style="font-size:20px;font-weight:900;color:#333;${winterMapOn()?'cursor:pointer;':''}">${pp.place}</div>
-          ${winterMapOn()?`<button onclick="openWinterMap()" style="margin-top:10px;width:100%;background:#1F3864;border:none;border-radius:12px;padding:12px;font-size:14px;font-weight:800;color:#fff;cursor:pointer;">🗺️ 지도에서 위치 보기</button>`:''}
+          <div ${winterMapOn()?`onclick="openWinterMap('${winterMapRoom(pp.place)}')"`:''} style="font-size:20px;font-weight:900;color:#333;${winterMapOn()?'cursor:pointer;':''}">${pp.place}</div>
+          ${winterMapOn()?`<button onclick="openWinterMap('${winterMapRoom(pp.place)}')" style="margin-top:10px;width:100%;background:#1F3864;border:none;border-radius:12px;padding:12px;font-size:14px;font-weight:800;color:#fff;cursor:pointer;">🗺️ 지도에서 위치 보기</button>`:''}
           ${pp.reason?`
           <div style="margin-top:12px;background:#FFF3E0;border:1px solid #FFB74D;border-radius:10px;padding:10px 12px;">
             <div style="font-size:11px;color:#E65100;font-weight:800;margin-bottom:3px;">⚠️ 일시 대체 수업</div>
