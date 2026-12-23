@@ -1464,6 +1464,7 @@ function getMonthlyThemeInfo(dateObj){
 }
 
 const NOTICES = [
+  {date:"2026-12-23", onlyCls:["1-1","1-3","2-3"], title:"📍 [12/30] 우쿨렐레 수업 장소 변경 안내", body:"12월 30일(수) 하루 맞춤형 우쿨렐레 수업 장소가 바뀝니다.\n\n■ 장소: 본동 3층 다목적실 → 본동 3층 복지실\n■ 시간: 1교시(13:10~13:50) 2-3반 · 2교시(14:00~14:40) 1-1·1-3반\n\n수업 시간과 하교 시각은 평소와 같습니다.\n교실이 바뀌므로 자녀에게 한 번 더 일러 주시기 바랍니다.\n\n· 문의: 늘봄지원실 033-571-5300", important:true},
   {date:"2026-12-18", onlyGrade:2, title:"🔄 [12/18] 전래놀이 휴강 → 대체수업 안내", body:"오늘 12월 18일(금) 전래놀이 수업이 휴강되어 대체수업으로 운영합니다.\n\n· 1교시(13:10~13:50) 2-1·2-4반 → 음악줄넘기 · 장소: 3동 2층 나리실\n· 2교시(14:00~14:40) 2-3반 → 코딩수업(창의코딩) · 장소: 본동 2층 컴퓨터실\n\n수업 시간과 하교 시각은 평소와 같습니다.\n\n· 문의: 늘봄지원실 033-571-5300", important:true},
   {date:"2026-12-15", title:"💻 [12/17~] 1~2학년 컴퓨터 강좌 시간 변경 안내", body:"단축수업으로 인해 12월 17일(목)부터 매주 화·목요일 컴퓨터 강좌 수업 시간이 변경됩니다.\n\n■ 대상: 1~2학년 컴퓨터 강좌 수강생\n■ 변경 시간: 13:10 ~ 13:50 (매주 화, 목)\n■ 장소: 1동 1층 컴퓨터실\n\n※ 컴퓨터 수업이 끝나면 맞춤형 2교시(14:00~14:40)에 참여합니다.\n\n문의: 늘봄지원실 (☎ 033-571-5300)\n감사합니다."},
   {date:"2026-12-07", onlyGrade:2, title:"💻 [12/22] 창의코딩 휴강 → 영어야놀자 대체 안내", body:"12월 22일(화) 창의코딩 선생님 출장으로 창의코딩 수업이 휴강되어 영어야놀자 수업으로 대체 운영합니다.\n\n· 1교시(13:10~13:50) 2-3반 창의코딩 수강생\n· 2교시(14:00~14:40) 2-2반 창의코딩 수강생\n· 장소: 본동 3층 다목적실 (평소 컴퓨터실 아님 · 12/21 장소 변경)\n· 강사: 권효주 선생님\n\n※ 같은 시간 로봇과학 수강생은 평소대로 수업합니다.\n※ 12/14~12/30 40분 앞당김 기간이라 하교 시각은 1교시 13:50 · 2교시 14:40입니다.\n교실이 바뀌므로 자녀에게 한 번 더 일러 주시기 바랍니다.\n\n· 문의: 늘봄지원실 033-571-5300", important:true},
@@ -2476,6 +2477,7 @@ function renderHome(){
   if(_winterBreak){ todaySc = []; }
   // ★ 홈 '오늘 수업' 카드의 일자별 한시 대체 반영
   const _HOME_SUB = {
+    '2026-12-30': {from:'우쿨렐레', to:'우쿨렐레', place:'본동 3층 복지실 (장소 변경)'},
     '2026-08-27': {from:'오카리나', to:'창의코딩(대체)', place:'본동 2층 컴퓨터실'},
     '2026-09-01': {from:'창의코딩', to:'대체 수업',      place:'공지 확인'},
     '2026-10-02': {from:'전래놀이', to:'창의코딩(대체)', place:'본동 2층 컴퓨터실'},
@@ -2729,6 +2731,7 @@ function renderHome(){
         ${NOTICES.filter(n=>{
           if(n.id===6 && isDcOnly) return false;
           if(n.onlyGrade && n.onlyGrade !== s.grade) return false;
+          if(n.onlyCls && !n.onlyCls.includes(s.clsKey)) return false;
           return true;
         }).slice(0,2).map(n=>`
           <div style="padding:14px 16px;border-bottom:1px solid var(--border);" onclick="openNotice(${n.id})">
@@ -2958,7 +2961,7 @@ function renderTimetableSemester(){
       // 영구 변경 적용
       const displaySubj = ovD ? ovD.newSubj : getDisplaySubj(s.clsKey, day, item.subj, key);
       const color = gc2(displaySubj);
-      const place = ovD ? ovD.place : getPlaceByDay(displaySubj, day);
+      const place = ovD ? ovD.place : (key==='2026-12-30' && displaySubj==='우쿨렐레') ? '본동 3층 복지실' : getPlaceByDay(displaySubj, day);   // 12/30(수) 우쿨렐레 장소 변경
       const isRobot = displaySubj.includes('로봇') || displaySubj.includes('컴퓨터');
       const isTemp = !!ovD;
       return `<div onclick="showPlace('${displaySubj.replace(/'/g,"\\'")}','${place.replace(/'/g,"\\'")}','${day}','${item.session}'${isTemp?`,'${(ovD.reason||'').replace(/'/g,"\\'")}'`:''})"
@@ -3235,6 +3238,10 @@ function renderTimetableSemester(){
           }
           // ── 10월 결보강 (10/8 · 10/13 · 10/16) ──
           const _OCT_SUB = {
+            // 12/30(수) 우쿨렐레 장소 변경 (본동 3층 다목적실 → 본동 3층 복지실)
+            '2026-12-30': [
+              {from:'우쿨렐레', to:'우쿨렐레', fromPlace:'본동 3층 다목적실', toPlace:'본동 3층 복지실', fromPin:'📍다목적실(본동)', toPin:'📍복지실(본동)', pop:'우쿨렐레 (12/30 장소 변경)', badge:'📍 12/30 장소 변경'},
+            ],
             // 12/24(목) 유치원 졸업식·예비교육으로 나리실 양보 → 방송댄스 2동 2층 다목적강당
             '2026-12-24': [
               {from:'방송댄스', to:'방송댄스', fromPlace:'3동 2층 나리실', toPlace:'2동 2층 다목적강당', fromPin:'📍나리실', toPin:'📍다목적강당', pop:'방송댄스 (12/24 장소 변경)', badge:'📍 12/24 장소 변경'},
@@ -4051,6 +4058,7 @@ function renderNotices(){
     if(n.id===6 && !isMatchupStudent) return false;
     // onlyGrade 지정: 해당 학년 학생만
     if(n.onlyGrade && n.onlyGrade !== childGrade) return false;
+    if(n.onlyCls && !n.onlyCls.includes(STATE.child?.clsKey)) return false;   // onlyCls: 해당 학급만
     return true;
   });
 
