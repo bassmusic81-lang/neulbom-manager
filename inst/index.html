@@ -845,7 +845,7 @@ function renderSummerHome(){
         ${/^D/.test(s.course)?`<span style="background:#FBEFD9;color:#8C2F0D;border-radius:7px;padding:1px 8px;font-size:11px;font-weight:900;">돌봄교실</span>`:s.grp?`<span style="background:#FBEFD9;color:#8C2F0D;border-radius:7px;padding:1px 8px;font-size:11px;font-weight:900;">👥 ${s.grp}</span>`:''}
         ${isToday?`<span style="margin-left:auto;background:${cc}22;color:${cc};border-radius:7px;padding:1px 9px;font-size:11px;font-weight:900;">오늘</span>`:''}
       </div>
-      <div style="margin-top:6px;font-size:13px;color:#4A3729;">⏰ ${SUMMER_PER_TIME[s.per]} &nbsp;·&nbsp; 📍 <b>${s.place}</b></div>
+      <div style="margin-top:6px;font-size:13px;color:#4A3729;">⏰ ${SUMMER_PER_TIME[s.per]} &nbsp;·&nbsp; 📍 <b>${s.place}</b>${winterMapChip(s.place)}</div>
       <details style="margin-top:8px;">
         <summary style="font-size:12.5px;font-weight:900;color:${cc};cursor:pointer;">👥 수강 학생 ${roster.length}명 명단 보기</summary>
         <div style="margin-top:6px;">${names}</div>
@@ -869,6 +869,7 @@ function renderSummerHome(){
     <div style="padding:14px 14px 0;">
       ${(SUMMER_CHANGES[subj]||(SUMMER_COMBINE[subj]||[]).map(s2=>SUMMER_CHANGES[s2]).filter(Boolean).join('<br>'))?`
         <div style="background:#FCE8DD;border:1.5px solid #E4A78F;border-radius:12px;padding:11px 13px;margin-bottom:11px;font-size:12.5px;line-height:1.75;color:#6B1E10;">${SUMMER_CHANGES[subj]||(SUMMER_COMBINE[subj]||[]).map(s2=>SUMMER_CHANGES[s2]).filter(Boolean).join('<br>')}</div>`:''}
+      ${winterMapBtn()}
       <div style="font-size:13px;font-weight:900;color:#74490A;margin-bottom:9px;">📋 담당 수업 (주간 반복 · 총 ${sess.length}회/주)</div>
       ${cards}
       <div style="background:#FDF2E0;border:1.5px dashed #C98213;border-radius:12px;padding:11px 13px;font-size:11.5px;color:#5A3F08;line-height:1.8;">
@@ -1254,6 +1255,7 @@ function renderHome(){
     {icon:"✅",label:"출석부",sub:`${roster.length}명`,s:"attendance"},
     {icon:"🔍",label:"학생 검색",sub:"이름으로 찾기",s:"studentsearch"},
     {icon:"⛄",label:"겨울방학 시간표",sub:"내 수업 시간·장소",s:"summer"},
+    ...(winterMapOn()?[{icon:"🗺️",label:"겨울방학 3D 지도",sub:"건물·교실 위치",js:"openWinterMap('')"}]:[]),
     {icon:"📅",label:"학사일정",sub:"주요 일정",s:"calendar"},
     {icon:"📢",label:"공지",sub:`${NOTICES.length}건`,s:"notice"},
   ];
@@ -1343,7 +1345,7 @@ function renderHome(){
       <!-- 메뉴 2×2 -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
         ${menus.map(m=>`
-        <button onclick="${m.url?`location.href='${m.url}'`:`goScreen('${m.s}')`}"
+        <button onclick="${m.js?m.js:m.url?`location.href='${m.url}'`:`goScreen('${m.s}')`}"
           style="background:var(--bg);border:1.5px solid #D9B67C;
             border-radius:16px;padding:18px 14px;text-align:left;cursor:pointer;
             display:flex;flex-direction:column;gap:10px;width:100%;">
@@ -1952,6 +1954,26 @@ const SUMMER_COURSES = [{"course": "W1", "label": "A코스 · 1-1·1-3반", "not
 // 현재 선택된 코스 (기본 A)
 if(!STATE.summerCourse || !SUMMER_COURSES.some(c=>c.course===STATE.summerCourse)) STATE.summerCourse = "W1";
 
+// ─── 겨울방학 3D 지도 (jeongra-winter-2026.netlify.app) — 장소를 누르면 그 교실로 바로 열림 ───
+const WINTER_MAP_URL = "https://jeongra-winter-2026.netlify.app/";
+function winterMapOn(){ return todayKey() <= "2027-02-12"; }
+const WINTER_MAP_ROOMS = [['과학실2','science2'],['과학실1','science1'],['나리실','nari'],['다목적강당','hall'],['다목적실','multi'],['늘봄교실1','neul1'],['늘봄교실2','neul2'],['전담교실1','special1'],['전담교실2','special2'],['영어체험실','english'],['돌봄교실1','care1'],['돌봄교실2','care2']];
+function winterMapRoom(place){
+  const p=String(place||'').replace(/\s+/g,'');
+  const f=WINTER_MAP_ROOMS.find(([k])=>p.includes(k));
+  return f?f[1]:'';
+}
+function openWinterMap(room){ window.open(WINTER_MAP_URL+(room?'?room='+room:''),'_blank'); }
+function winterMapChip(place){
+  return winterMapOn()?` <span onclick="event.stopPropagation();openWinterMap('${winterMapRoom(place)}')" style="display:inline-block;font-size:10.5px;font-weight:900;color:#1F3864;background:#E1EAF6;border-radius:999px;padding:2px 9px;margin-left:4px;cursor:pointer;white-space:nowrap;">🗺️ 지도 ›</span>`:'';
+}
+function winterMapBtn(mg){
+  if(!winterMapOn()) return '';
+  return `<div onclick="openWinterMap('')" style="margin:${mg||'0 0 12px'};background:#1F3864;border-radius:14px;padding:13px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,0.12);">
+    <span style="font-size:22px;">🗺️</span>
+    <div style="flex:1;"><div style="color:#fff;font-size:14px;font-weight:900;">겨울방학 3D 지도</div><div style="color:rgba(255,255,255,0.85);font-size:11.5px;margin-top:2px;">건물과 교실 위치를 3D 지도에서 확인하세요</div></div>
+    <span style="color:rgba(255,255,255,0.7);font-size:16px;">›</span></div>`;
+}
 function renderSummerSchedule(){
   // 로그인한 강사 자신의 겨울방학 수업 시간·장소만 보여 준다 (다른 강좌·코스 시간표는 싣지 않음)
   const subj=STATE.selSubj;
@@ -1971,7 +1993,7 @@ function renderSummerSchedule(){
       ${DAYS.map(d=>{const s=at(d,per);
         if(!s) return `<td style="padding:3px 2px;text-align:center;"><div style="background:#F6EEDD;border-radius:6px;padding:14px 2px;font-size:9px;color:#C4AE90;">—</div></td>`;
         const dc=DAY_COLORS[d];
-        return `<td style="padding:3px 2px;text-align:center;"><div style="background:${dc};color:#fff;border-radius:6px;padding:6px 3px;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 1px 3px ${dc}66;">
+        return `<td style="padding:3px 2px;text-align:center;"><div ${winterMapOn()?`onclick="openWinterMap('${winterMapRoom(s.place)}')"`:''} style="background:${dc};color:#fff;border-radius:6px;padding:6px 3px;min-height:46px;${winterMapOn()?'cursor:pointer;':''}display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 1px 3px ${dc}66;">
           <span style="font-size:11px;font-weight:900;line-height:1.3;">${tgtShort(s.course)}</span>
           <span style="font-size:9px;font-weight:600;opacity:.95;margin-top:2px;line-height:1.3;">${shortPl(s.place)}</span></div></td>`;}).join('')}
     </tr>`).join('');
@@ -1981,7 +2003,7 @@ function renderSummerSchedule(){
       ${sess.filter(s=>s.day===d).map(s=>`
       <div style="padding:10px 14px;border-top:1px solid #F0E6D4;">
         <div style="font-size:14px;font-weight:900;color:#2E2118;">${s.per} <span style="font-size:13px;font-weight:800;color:#7A2E08;">${SUMMER_PER_TIME[s.per]||''}</span></div>
-        <div style="font-size:13px;color:#4A3729;margin-top:4px;">📍 <b>${s.place}</b></div>
+        <div style="font-size:13px;color:#4A3729;margin-top:4px;">📍 <b>${s.place}</b>${winterMapChip(s.place)}</div>
         <div style="font-size:11.5px;color:#6E5A45;margin-top:3px;">대상: ${tgt(s.course)}</div>
       </div>`).join('')}
     </div>`).join('');
@@ -2005,6 +2027,7 @@ function renderSummerSchedule(){
       </div>
     </div>
 
+    ${winterMapBtn('0 14px 12px')}
     ${sess.length?`
     <div style="margin:0 14px 12px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,0.08);">
       <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
