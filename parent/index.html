@@ -1911,6 +1911,7 @@ function _renderCore(){
   const sc = document.getElementById("screen-content");
   const tb = document.getElementById("tabbar");
 
+  if(STATE.screen==="winterpub"){ const y=STATE._wpTop?0:sc.scrollTop; STATE._wpTop=false; tb.style.display="none"; sc.innerHTML=renderWinterPublic(); sc.scrollTop=y; return; }
   if(STATE.screen==="login"){ tb.style.display="none"; sc.innerHTML=renderLogin(); bindLogin(); return; }
   if(STATE.screen==="verify"||STATE.screen==="loginPick"){ tb.style.display="none"; sc.innerHTML=renderVerify(); bindVerify(); return; }
   // 로그인 안 된 상태면 강제 로그인
@@ -1967,7 +1968,7 @@ function currentWeekRange(){
 }
 function goScreen(s){  // 공지에서 홈으로 돌아갈 때 child 없으면 login으로
   if(s==="home"&&!STATE.child){ STATE.screen="login"; render(); return; }
-  if(s==="timetable"){ STATE.viewWeekOffset=0; } // 시간표 진입 시 항상 이번 주
+  if(s==="timetable"){ STATE.viewWeekOffset=0; STATE.ttSummer=0; STATE.ttSemester=0; } // 시간표 진입 시 항상 이번 주
   if(s==="lunch"){
     const t=new Date(); const dow=t.getDay();
     if(dow===0) t.setDate(t.getDate()+1);
@@ -2000,6 +2001,7 @@ function renderLogin(){
       <p style="color:rgba(255,255,255,0.8);font-size:13px;margin-top:6px;">학부모용 앱</p>
     </div>
     <div style="padding:28px 24px;display:flex;flex-direction:column;align-items:center;">
+      ${winterPubOn()?`<button onclick="winterPubOpen()" style="width:100%;max-width:300px;margin-bottom:22px;border:none;border-radius:14px;padding:13px 16px;background:#1F3864;color:#fff;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 1px 5px rgba(0,0,0,0.12);">⛄ 겨울방학 시간표 보기 <span style="font-weight:700;opacity:.85;font-size:12px;">(로그인 없이)</span></button>`:''}
       <p style="font-size:17px;font-weight:800;color:var(--text);margin-bottom:6px;">보호자 전화번호 8자리</p>
       <p style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:24px;">학교에 등록된 연락처 <b>010-XXXX-XXXX</b>에서<br>010을 제외한 <b>8자리 전체</b>를 입력해 주세요</p>
       <div class="pin-display">${dots}</div>
@@ -2572,6 +2574,8 @@ function renderHome(){
       </div>`).join('');
     })()}
     <div style="padding:16px;padding-bottom:0;">
+      <!-- 겨울방학 시간표 바로가기 (홈 맨 위) -->
+      ${winterTtCard('0 0 14px')}
 
       ${isDcOnly ? `
       <!-- 오늘 돌봄 활동 -->
@@ -2784,6 +2788,127 @@ function winterMapBtn(mg){
 }
 const VAC_ROSTER = {"W1": [["1-1", "김선유"], ["1-1", "이나은"], ["1-1", "이승빈"], ["1-1", "이연우"], ["1-1", "이예나"], ["1-1", "정건"], ["1-1", "정윤솔"], ["1-1", "최예준"], ["1-3", "박은빈"], ["1-3", "박하나"], ["1-3", "윤가인"], ["1-3", "이산"], ["1-3", "이지아"], ["1-3", "조경준"], ["1-3", "최우찬"]], "W2": [["1-2", "김단아"], ["1-2", "박무율"], ["1-2", "양우진"], ["1-2", "오슬기"], ["1-2", "이지아"], ["1-2", "황준표"], ["1-4", "김라움"], ["1-4", "김민우"], ["1-4", "박시율"], ["1-4", "배준원"], ["1-4", "백창훈"], ["1-4", "송다은"], ["1-4", "신다혜"], ["1-4", "양준열"], ["1-4", "정나은"], ["1-4", "최아린"]], "W3": [["2-1", "김재준"], ["2-1", "김주안"], ["2-1", "유지우"], ["2-1", "윤효은"], ["2-1", "이소율"], ["2-1", "한봄"], ["2-4", "강현우"], ["2-4", "이연희"], ["2-4", "임라임"], ["2-4", "임하임"], ["2-4", "정선우"], ["2-4", "최가윤"]], "W4": [["2-3", "Dibyansh"], ["2-3", "김리안"], ["2-3", "김서율"], ["2-3", "김지유"], ["2-3", "이나연"], ["2-3", "정래은"], ["2-3", "조연준"], ["2-3", "주원"], ["2-3", "최예린"], ["2-3", "최지훈"], ["2-3", "최하담"], ["2-3", "최하율"], ["2-2", "이윤솔"], ["2-2", "최라희"], ["2-2", "태우찬"]], "D1": [["1-2", "김라온"], ["1-2", "변민재"], ["1-2", "장우주"], ["1-2", "최정우"], ["1-2", "강희수"], ["1-2", "김다은"], ["1-2", "김하리"], ["1-2", "박민경"], ["1-2", "조이현"], ["1-2", "최유진"], ["1-2", "함소윤"], ["2-1", "이아린"], ["2-3", "유다연"], ["2-3", "최유준"], ["2-3", "전아인"], ["2-4", "심도윤"], ["2-4", "우지민"], ["2-4", "한희서"]], "D2": [["1-1", "김태린"], ["1-1", "서지민"], ["1-1", "석가은"], ["1-1", "윤지아"], ["1-1", "황지오"], ["1-3", "김경민"], ["1-3", "김라율"], ["1-3", "김시후"], ["1-4", "김민주"], ["1-4", "박지유"], ["1-4", "심서아"], ["1-4", "안예서"], ["1-4", "주지환"], ["2-1", "이동건"], ["2-1", "정비오"]]};
 const _OLD_SUMMER_THEME = {"A": ["#E8590C", "#8F3605"], "B": ["#1971C2", "#0B4A82"], "C": ["#2F9E44", "#1B5E2A"], "D": ["#9C36B5", "#5E1F6E"], "E": ["#E8A000", "#8A6000"]};
+// ─── 겨울방학 시간표 공개 화면 (안내장 QR · 주소 뒤 ?winter · 로그인 없이 열람 · 학생 이름 없음) ───
+const WINTER_AS_STD3 = [['A반','09:10~09:50'],['B반','10:00~10:40'],['C반','10:50~11:30']];
+const WINTER_AS = [  // 3~6학년 방과후 13강좌 (겨울방학 운영 계획 기준)
+  {s:'영어회화',n:'윤형숙',d:['월','수'],t:[['A반','09:00~09:40'],['B반','09:50~10:30'],['C반','10:40~11:20']],p:'1동 3층 늘봄교실 1',m:''},
+  {s:'음악줄넘기',n:'김권일',d:['월','목','금'],t:WINTER_AS_STD3,p:'슬기관 2',m:'줄넘기·운동화'},
+  {s:'보드게임',n:'이혜진',d:['화'],t:WINTER_AS_STD3,p:'1동 1층 영어체험실',m:'필기도구'},
+  {s:'사물놀이',n:'김지수',d:['화'],t:[['연강','09:10~10:40']],p:'슬기관 2',m:''},
+  {s:'배드민턴',n:'권순규',d:['수','목','금'],t:WINTER_AS_STD3,p:'슬기관 1',m:'라켓·운동화'},
+  {s:'창의미술',n:'전은정',d:['수'],t:[['연강','09:10~10:40']],p:'1동 1층 영어체험실',m:''},
+  {s:'토탈공예',n:'김영애',d:['수'],t:WINTER_AS_STD3,p:'3동 1층 과학실 2',m:''},
+  {s:'칼라클레이',n:'송현주',d:['목'],t:WINTER_AS_STD3,p:'3동 1층 과학실 2',m:''},
+  {s:'중국어',n:'니화',d:['목'],t:[['A반','10:50~11:30']],p:'1동 3층 늘봄교실 2',m:''},
+  {s:'방송댄스',n:'이다영',d:['화','목'],t:[['A반(3~4학년)','10:50~11:30'],['B반(5~6학년)','11:40~12:20']],p:'3동 2층 나리실',m:'실내화'},
+  {s:'주산암산',n:'김금봉',d:['금'],t:[['A반','09:10~09:50'],['B반','10:00~10:40']],p:'1동 3층 늘봄교실 2',m:''},
+  {s:'바이올린',n:'이가은',d:['금'],t:[['A반','09:10~09:50'],['B반','10:00~10:40']],p:'본동 3층 다목적실',m:''},
+  {s:'도자공예',n:'최대성',d:['금'],t:WINTER_AS_STD3,p:'3동 1층 과학실 2',m:''},
+];
+function winterPubOn(){ return todayKey() <= "2027-02-12"; }
+function winterPubOpen(){ STATE.screen='winterpub'; STATE._wpTop=true; render(); }
+function winterPubExit(){
+  STATE.screen = STATE.child ? 'home' : 'login';
+  try{ history.replaceState(null,'',location.pathname); }catch(e){}
+  render();
+}
+function wpSet(k,v){ STATE[k]=v; render(); }
+function renderWinterPublic(){
+  const tab = STATE.wpTab || 'custom';
+  const DAYS5 = ['월','화','수','목','금'];
+  const seg = (id,label,sub)=>`<button onclick="wpSet('wpTab','${id}')" style="flex:1;border:none;border-radius:11px;padding:10px 6px;cursor:pointer;font-family:inherit;background:${tab===id?'#fff':'transparent'};color:${tab===id?'#1F3864':'rgba(255,255,255,.92)'};box-shadow:${tab===id?'0 2px 8px rgba(0,0,0,.18)':'none'};">
+      <div style="font-size:14.5px;font-weight:900;">${label}</div><div style="font-size:11px;font-weight:700;opacity:.8;margin-top:1px;">${sub}</div></button>`;
+  const chip = (on,label,js,col)=>`<button onclick="${js}" style="flex-shrink:0;border:1.5px solid ${on?col:'#D8DEE8'};background:${on?col:'#fff'};color:${on?'#fff':'#3A4658'};border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit;white-space:nowrap;">${label}</button>`;
+  const noteBox = (lines)=>`<div style="background:#EEF4FB;border:1.5px solid #B9CDE4;border-radius:12px;padding:11px 13px;margin-bottom:11px;font-size:12px;line-height:1.8;color:#1F3864;">${lines.join('<br>')}</div>`;
+  let body='';
+
+  if(tab==='custom'){
+    const c = SUMMER_SCHED[STATE.wpCourse] ? STATE.wpCourse : 'W1';
+    const [cc] = SUMMER_THEME[c];
+    const isDc = /^D/.test(c);
+    const chipLabel = {W1:'A코스 1-1·1-3',W2:'B코스 1-2·1-4',W3:'C코스 2-1·2-4',W4:'D코스 2-3·2-2',D1:'E코스 돌봄1반',D2:'E코스 돌봄2반'};
+    const chips = Object.keys(chipLabel).filter(k=>SUMMER_SCHED[k]).map(k=>chip(k===c,chipLabel[k],`wpSet('wpCourse','${k}')`,SUMMER_THEME[k][0])).join('');
+    const block = (t,it)=> it.dc
+      ? `<div style="border-left:4px solid #CFC8BC;background:#F7F5F1;border-radius:9px;padding:8px 11px;margin-bottom:6px;">
+          <div style="font-size:10px;font-weight:900;color:#8A8276;">${t}</div>
+          <div style="font-size:13.5px;font-weight:800;margin-top:2px;color:#6B6358;">돌봄교실 활동</div></div>`
+      : `<div style="border-left:4px solid ${cc};background:${cc}12;border-radius:9px;padding:8px 11px;margin-bottom:6px;">
+          <div style="font-size:10px;font-weight:900;color:${cc};">${t}</div>
+          <div style="font-size:14.5px;font-weight:900;margin-top:2px;">${it.name}</div>
+          ${mapPlace(summerPlace(it.place))}</div>`;
+    const dayCard = (d)=>{
+      const day = SUMMER_SCHED[c][d]; if(!day) return '';
+      const p1=day.p1, p2=day.p2;
+      const same = p1 && p2 && !p1.dc && !p2.dc && p1.name===p2.name && p1.place===p2.place;
+      const inner = same ? block('1·2교시 연속 · 09:10~10:40',p1)
+                         : block('1교시 · 09:10~09:50',p1)+block('2교시 · 10:00~10:40',p2);
+      return `<div style="background:#fff;border:1px solid #eee;border-radius:13px;padding:11px 12px;margin-bottom:9px;">
+        <div style="margin-bottom:7px;"><span style="background:${cc};color:#fff;border-radius:8px;padding:2px 10px;font-size:12.5px;font-weight:900;">${d}요일</span></div>${inner}</div>`;
+    };
+    const wd=['일','월','화','수','목','금','토'];
+    const exc = Object.keys(VAC_EXC).sort().flatMap(k=>(VAC_EXC[k]||[]).filter(e=>e.course===c).map(e=>{
+      const dt=new Date(k+'T00:00:00');
+      return `<b>${dt.getMonth()+1}/${dt.getDate()}(${wd[dt.getDay()]})</b> ${e.per==='p1'?'1교시':'2교시'} ${e.from}${e.from!==e.name?' → '+e.name:''} · ${e.place}${e.note?' ('+e.note+')':''}`;
+    }));
+    const notes = [isDc ? '⏰ 아침 <b>9시까지 돌봄교실</b>로 등교해 주세요 · 맞춤형 수업도 돌봄교실에서 합니다.' : '⏰ 아침 <b>9시 10분까지 1교시 수업 장소</b>로 등교해 주세요 · 2교시 10:40 수업 후 하교합니다.']
+      .concat(VAC_NOTICE[c]||[]).concat([VAC_COMMON_NOTICE]);
+    body = `
+      <div style="font-size:12px;font-weight:900;color:#3A4658;margin:2px 2px 7px;">우리 아이 반(코스)을 고르세요</div>
+      <div style="display:flex;gap:7px;overflow-x:auto;padding-bottom:10px;-webkit-overflow-scrolling:touch;">${chips}</div>
+      <div style="font-size:16px;font-weight:900;color:${cc};margin:4px 2px 9px;">${VAC_LABEL[c]||c}</div>
+      ${noteBox(notes)}
+      ${winterGrid(c)}
+      ${DAYS5.map(dayCard).join('')}
+      ${exc.length?`<div style="background:#FFF3EC;border:1.5px solid #F2C3A5;border-radius:12px;padding:11px 13px;margin-bottom:11px;font-size:12px;line-height:1.8;color:#7A3410;"><b>📌 날짜별 변경</b><br>${exc.join('<br>')}</div>`:''}`;
+  } else {
+    const dsel = STATE.wpDay || '월';
+    const AC = '#0F766E';
+    const chips = DAYS5.concat(['전체']).map(d=>chip(d===dsel,d==='전체'?'전체 강좌':d+'요일',`wpSet('wpDay','${d}')`,AC)).join('');
+    const list = WINTER_AS.filter(a=>dsel==='전체'||a.d.includes(dsel));
+    const card = (a)=>`<div style="background:#fff;border:1px solid #eee;border-radius:13px;padding:12px 13px;margin-bottom:9px;">
+        <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:15.5px;font-weight:900;color:#12332F;">${a.s}</span>
+          <span style="font-size:11.5px;color:#6B7785;font-weight:700;">${a.n} 선생님</span>
+          <span style="margin-left:auto;font-size:11px;font-weight:900;color:${AC};background:#E3F3F1;border-radius:999px;padding:2px 9px;">${a.d.join('·')}요일</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">${a.t.map(([l,t])=>`<span style="background:#F1F7F6;border:1px solid #CFE4E1;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:800;color:#12332F;"><span style="color:${AC};">${l}</span> ${t}</span>`).join('')}</div>
+        ${mapPlace(a.p)}
+        ${a.m?`<div style="font-size:11.5px;color:#556;margin-top:2px;">🎒 준비물: ${a.m}</div>`:''}
+      </div>`;
+    body = `
+      <div style="font-size:12px;font-weight:900;color:#3A4658;margin:2px 2px 7px;">요일을 고르세요</div>
+      <div style="display:flex;gap:7px;overflow-x:auto;padding-bottom:10px;-webkit-overflow-scrolling:touch;">${chips}</div>
+      ${noteBox(['⏰ <b>신청한 강좌의 반(A·B·C) 시간</b>에 맞춰 수업 장소로 등교해 주세요 · 수업은 40분입니다.',
+                 '🕘 영어회화는 <b>09:00</b>에 시작합니다 · 연강(사물놀이·창의미술)은 09:10~10:40에 이어서 수업합니다.',
+                 VAC_COMMON_NOTICE,
+                 '🚫 컴퓨터·로봇과학·창의책놀이는 겨울방학에 운영하지 않습니다.'])}
+      <div style="font-size:16px;font-weight:900;color:${AC};margin:4px 2px 9px;">${dsel==='전체'?'전체 강좌':dsel+'요일'} · ${list.length}강좌</div>
+      ${list.map(card).join('')}`;
+  }
+
+  return `
+  <div style="background:linear-gradient(150deg,#1F3864,#12233F);padding:22px 18px 16px;padding-top:max(40px,env(safe-area-inset-top,40px));">
+    <div style="display:flex;align-items:flex-start;gap:10px;">
+      <div style="flex:1;">
+        <div style="color:rgba(255,255,255,.8);font-size:12px;font-weight:800;">정라초등학교 늘봄지원실</div>
+        <div style="color:#fff;font-size:21px;font-weight:900;margin-top:3px;">⛄ 겨울방학 시간표</div>
+        <div style="color:rgba(255,255,255,.9);font-size:12.5px;margin-top:5px;">2027. 1. 4.(월) ~ 2. 12.(금) · 설 연휴 2/8·2/9 제외</div>
+      </div>
+      <button onclick="winterPubExit()" style="flex-shrink:0;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:999px;padding:7px 12px;font-size:11.5px;font-weight:900;cursor:pointer;font-family:inherit;">${STATE.child?'🏠 우리 아이 화면':'🔐 로그인'}</button>
+    </div>
+    <div style="display:flex;gap:5px;background:rgba(255,255,255,.16);border-radius:14px;padding:4px;margin-top:14px;">
+      ${seg('custom','맞춤형','1·2학년')}${seg('after','방과후','3~6학년')}
+    </div>
+  </div>
+  <div style="padding:14px 14px calc(40px + env(safe-area-inset-bottom,0px));">
+    ${body}
+    ${winterMapBtn('2px 0 11px')}
+    <div style="background:#FFF6E8;border:1.5px dashed #E8A94A;border-radius:12px;padding:11px 13px;font-size:11.5px;color:#6B4E00;line-height:1.8;">
+      결석할 때는 <b>결석·출결 변경 신청</b>으로 늘봄지원실에 꼭 알려 주세요.<br>📞 늘봄지원실 <a href="tel:033-571-5300" style="color:#6B4E00;font-weight:900;">033-571-5300</a>
+    </div>
+  </div>`;
+}
+
 function getSummerDcRoom(name){
   const n=String(name).trim();
   for(const [room,l] of Object.entries(SUMMER_DAYCARE_DATA)) if(l.some(x=>x.name===n)) return room;
@@ -2802,6 +2927,51 @@ const SUMMER_PLACE_FULL = {
  '과학실 2':'3동 1층 과학실 2','영어체험실':'1동 1층 영어체험실','다목적실':'본동 3층 다목적실'
 };
 function summerPlace(p){ return SUMMER_PLACE_FULL[p] || p; }
+// ─── 겨울방학 시간표: 한눈에 보기 표 · 바로가기 (홈 카드 · 시간표 상단 띠) ───
+function winterGrid(course){
+  const sch=SUMMER_SCHED[course]; if(!sch) return '';
+  const [cc]=SUMMER_THEME[course];
+  const DAYS5=['월','화','수','목','금'];
+  const short=(pl)=>String(pl||'').replace(/^\d동 \d층 /,'').replace(/^본동 \d층 /,'');
+  const norm=(d)=>{ const day=sch[d]; if(!day) return [{dc:true},{dc:true}]; if(day.yeon) return [day.yeon,day.yeon]; return [day.p1||{dc:true},day.p2||{dc:true}]; };
+  const cellOf=(it,span)=>{
+    if(!it||it.dc) return `<td ${span?'rowspan="2"':''} style="border:1.5px solid #fff;background:#F1EFEA;border-radius:8px;text-align:center;padding:7px 2px;color:#8A8478;font-size:10.5px;font-weight:800;">돌봄교실<br>활동</td>`;
+    const [bg,ink]=TT_SUBJ_COLOR[it.name]||['#EFEDE6','#5B5346'];
+    return `<td ${span?'rowspan="2"':''} style="border:1.5px solid #fff;background:${bg};border-radius:8px;text-align:center;padding:7px 2px;vertical-align:middle;">
+      <b style="display:block;font-size:11.5px;line-height:1.25;color:${ink};word-break:keep-all;">${it.name}</b>
+      <span style="display:block;font-size:8.5px;font-weight:700;color:${ink};opacity:.75;margin-top:3px;line-height:1.2;word-break:keep-all;">${short(it.place)}</span>
+      ${span?`<span style="display:block;font-size:8px;font-weight:900;color:${ink};margin-top:3px;">연속 수업</span>`:''}</td>`;
+  };
+  const cols=DAYS5.map(norm);
+  const same=cols.map(([a,b])=>!!(a&&b&&!a.dc&&!b.dc&&a.name===b.name&&a.place===b.place));
+  const th=`<tr><th style="width:44px;"></th>${DAYS5.map(d=>`<th style="background:${cc};color:#fff;border-radius:8px;border:1.5px solid #fff;padding:6px 0;font-size:12.5px;font-weight:900;">${d}</th>`).join('')}</tr>`;
+  const tcell=(n,t)=>`<td style="text-align:center;padding:4px 0;font-size:9px;font-weight:800;color:#667;line-height:1.35;"><b style="font-size:11px;color:#333;">${n}교시</b><br>${t[0]}<br>~${t[1]}</td>`;
+  const r1=`<tr>${tcell(1,['09:10','09:50'])}${cols.map((c,i)=>cellOf(c[0],same[i])).join('')}</tr>`;
+  const r2=`<tr>${tcell(2,['10:00','10:40'])}${cols.map((c,i)=>same[i]?'':cellOf(c[1],false)).join('')}</tr>`;
+  return `<div style="background:#fff;border:1px solid #eee;border-radius:13px;padding:10px 8px 8px;margin-bottom:11px;">
+    <div style="font-size:12.5px;font-weight:900;color:${cc};margin:0 4px 7px;">📋 한눈에 보는 주간 시간표 <span style="font-weight:700;color:#889;font-size:10.5px;">· 매주 같은 요일 같은 수업</span></div>
+    <table style="width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;">${th}${r1}${r2}</table></div>`;
+}
+function winterTtOpen(){   // 우리 아이 겨울방학 시간표로 바로 이동
+  const c=STATE.child; if(!c){ winterPubOpen(); return; }
+  const sum=getSummerCourse(c);
+  if(!sum || c._dcOnly===true || c._asOnly===true){   // 시간표 탭이 없는 학생 · 맞춤형 미신청 학생은 전체 시간표 화면으로
+    if(sum) STATE.wpCourse=sum.course;
+    STATE.wpTab = (sum || c.grade<=2) ? 'custom' : 'after';
+    winterPubOpen(); return;
+  }
+  STATE.screen='timetable'; STATE.viewWeekOffset=0; STATE.ttSummer=1; STATE.ttSemester=0; render();
+}
+function winterTtBack(){ STATE.viewWeekOffset=0; STATE.ttSummer=0; STATE.ttSemester=0; render(); }   // 이번 주 학기 시간표로
+function winterTtCard(mg){   // 홈 · 학기 시간표 상단의 '겨울방학 시간표' 바로가기
+  if(summerUiClosed() || !STATE.child) return '';
+  const sum=getSummerCourse(STATE.child);
+  const sub = sum ? `${VAC_LABEL[sum.course]||''} · 1/4(월)~2/12(금) · 요일별 수업과 교실` : '1/4(월)~2/12(금) · 맞춤형(1·2학년) · 방과후(3~6학년)';
+  return `<div onclick="winterTtOpen()" style="margin:${mg||'0 0 12px'};background:linear-gradient(135deg,#E8590C,#C2410C);border-radius:14px;padding:13px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 2px 8px rgba(232,89,12,.3);">
+    <span style="font-size:24px;">⛄</span>
+    <div style="flex:1;min-width:0;"><div style="color:#fff;font-size:15px;font-weight:900;">겨울방학 시간표 보기</div><div style="color:rgba(255,255,255,.92);font-size:11.5px;margin-top:2px;">${sub}</div></div>
+    <span style="color:rgba(255,255,255,.85);font-size:18px;font-weight:900;">›</span></div>`;
+}
 function summerPill(label, js){
   return `<div onclick="${js}" style="position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;background:#E8590C;color:#fff;font-size:12.5px;font-weight:900;border-radius:999px;padding:11px 16px;box-shadow:0 6px 18px rgba(232,89,12,.4);cursor:pointer;">${label}</div>`;
 }
@@ -2843,7 +3013,7 @@ function renderSummerTimetable(s, sum, preview){
   };
   const notes = (VAC_NOTICE[sum.course]||[]).concat([VAC_COMMON_NOTICE]);
   return `
-  ${preview ? summerPill('📗 이번 주 학기 시간표','STATE.ttSemester=1;render()') : ''}
+  ${preview ? summerPill('📗 이번 주 학기 시간표','winterTtBack()') : ''}
   <div style="background:linear-gradient(150deg,${cc},${deep});padding:24px 20px 20px;padding-top:max(44px,env(safe-area-inset-top,44px));">
     <div style="color:rgba(255,255,255,.8);font-size:12px;font-weight:800;">⛄ 겨울방학 맞춤형 프로그램${preview?' · 미리보기':''}</div>
     <div style="color:#fff;font-size:21px;font-weight:900;margin-top:4px;">${label} <span style="font-size:13px;font-weight:700;opacity:.9;">· ${s.name}</span></div>
@@ -2853,7 +3023,9 @@ function renderSummerTimetable(s, sum, preview){
   </div>
   <div style="padding:14px 14px 110px;">
     <div style="background:#EEF4FB;border:1.5px solid #B9CDE4;border-radius:12px;padding:11px 13px;margin-bottom:11px;font-size:12px;line-height:1.8;color:#1F3864;">${notes.join('<br>')}</div>
+    ${winterGrid(sum.course)}
     ${winterMapBtn('0 0 11px')}
+    <div style="font-size:12.5px;font-weight:900;color:${cc};margin:2px 4px 8px;">📍 요일별 자세히 보기</div>
     ${['월','화','수','목','금'].map(dayCard).join('')}
     <div style="background:#FFF6E8;border:1.5px dashed #E8A94A;border-radius:12px;padding:11px 13px;font-size:11.5px;color:#6B4E00;line-height:1.8;">
       결석 시 <b>결석·출결 변경 신청(구글 폼)</b>으로 늘봄지원실에 꼭 알려주세요 · ${isDc?'돌봄교실은 신청한 귀가 시간에 귀가':'2교시 10:40 수업 후 하교'}<br>📞 늘봄지원실 033-571-5300
@@ -2865,26 +3037,26 @@ function renderTimetable(){
   const s = STATE.child;
   const sum = getSummerCourse(s);
   const tk = todayKey();
-  // ══ 방학 종료(8/13) 후: 여름방학 화면 전면 차단 — 2학기 시간표만 표시 ══
+  // ══ 방학 종료(2/12) 후: 겨울방학 화면 전면 차단 — 학기 시간표만 표시 ══
   if(summerUiClosed()){
     STATE.ttSummer=false; STATE.ttSemester=false;
     return renderTimetableSemester();
   }
   const inSummer = tk>=SUMMER_DC_START && tk<=SUMMER_DC_END;
-  const preview = tk>='2026-12-28' && tk<SUMMER_DC_START;
   // 보고 있는 주차 기준 판정 (주간 피커로 방학 주를 보면 방학 시간표)
   const mon = getWeekMonByOffset(STATE.viewWeekOffset||0);
   const wk = `${mon.getFullYear()}-${String(mon.getMonth()+1).padStart(2,'0')}-${String(mon.getDate()).padStart(2,'0')}`;
   const weekInSummer = wk>=SUMMER_DC_START && wk<=SUMMER_DC_END;
-  if(!weekInSummer && !preview){ STATE.ttSemester=false; STATE.ttSummer=false; }
-  if((inSummer || weekInSummer) && !STATE.ttSemester){
-    if(!sum) return `<div style="padding:60px 30px;text-align:center;color:#888;line-height:1.9;">⛄ 겨울방학 기간(1/4~2/12)입니다.<br>겨울방학 맞춤형 프로그램 신청 학생이 아닙니다.<br><span style="font-size:12px;color:#aaa;">문의: 늘봄지원실 033-571-5300</span></div>`;
+  // 방학 기간이거나 방학 주(1/4~2/12)를 보고 있으면 학기 시간표는 없다 — 항상 겨울방학 시간표
+  if(inSummer || weekInSummer){
+    if(!sum) return `<div style="padding:60px 30px;text-align:center;color:#888;line-height:1.9;">⛄ 겨울방학 기간(1/4~2/12)입니다.<br>겨울방학 맞춤형 프로그램 신청 학생이 아닙니다.<br><span style="font-size:12px;color:#aaa;">문의: 늘봄지원실 033-571-5300</span>
+      ${inSummer?'':`<br><button onclick="winterTtBack()" style="margin-top:16px;border:none;border-radius:12px;padding:11px 18px;background:#1F3864;color:#fff;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;">📗 이번 주 학기 시간표로</button>`}</div>`;
     return renderSummerTimetable(s, sum, !inSummer);
   }
-  if(!summerUiClosed() && preview && sum && STATE.ttSummer && !STATE.ttSemester) return renderSummerTimetable(s, sum, true);
+  // 방학 전: 신청 학생은 언제든 겨울방학 시간표를 미리 볼 수 있다
+  if(sum && STATE.ttSummer) return renderSummerTimetable(s, sum, true);
   let html = renderTimetableSemester();
-  if(!summerUiClosed() && sum && ((preview && !STATE.ttSummer) || STATE.ttSemester))
-    html = summerPill('⛄ 겨울방학 시간표 보기','STATE.ttSummer=1;STATE.ttSemester=0;render()') + html;
+  if(sum) html = summerPill('⛄ 겨울방학 시간표 보기','winterTtOpen()') + html;
   return html;
 }
 function renderTimetableSemester(){
@@ -2929,7 +3101,7 @@ function renderTimetableSemester(){
   // 셀 렌더
   function cell(day, slotItems){
     const [m,dy]=DAY_DATES_P[day].split('/');
-    const yr=new Date().getFullYear();
+    const yr=(()=>{ const dd=new Date(mon); dd.setDate(mon.getDate()+DAYS.indexOf(day)); return dd.getFullYear(); })();   // 연도가 바뀌는 주(12/28~1/1) 대비
     const key=`${yr}-${String(m).padStart(2,'0')}-${String(dy).padStart(2,'0')}`;
     // 휴업·공휴일·방학식·지방선거 등 명시된 날 (이름 표시) - 우선 적용
     if(NO_CLASS_DATES&&NO_CLASS_DATES[key]){
@@ -2999,7 +3171,7 @@ function renderTimetableSemester(){
   // 요일 → 날짜키 (해당 주 기준)
   function dateKeyOf(day){
     const [m,dy]=DAY_DATES_P[day].split('/');
-    const yr=new Date().getFullYear();
+    const yr=(()=>{ const dd=new Date(mon); dd.setDate(mon.getDate()+DAYS.indexOf(day)); return dd.getFullYear(); })();   // 연도가 바뀌는 주(12/28~1/1) 대비
     return `${yr}-${String(m).padStart(2,'0')}-${String(dy).padStart(2,'0')}`;
   }
   // 아이템의 시작 시각 (HH:MM)
@@ -3087,6 +3259,7 @@ function renderTimetableSemester(){
     })():""}
 
     <div style="padding:12px;">
+      ${getSummerCourse(s) && todayKey()<SUMMER_DC_START ? winterTtCard('0 0 12px') : ''}
       <!-- 제목 헤더 -->
       <div style="background:${gc};border-radius:12px 12px 0 0;padding:10px 14px;text-align:center;">
         <div style="color:#fff;font-size:13px;font-weight:800;">${weekRange} · 맞춤형 프로그램 시간표 · ${s.clsLabel}</div>
@@ -3104,7 +3277,7 @@ function renderTimetableSemester(){
           return `${dd.getFullYear()}-${String(dd.getMonth()+1).padStart(2,'0')}-${String(dd.getDate()).padStart(2,'0')}`;
         }
         function offCell(day){
-          const lbl=NO_CLASS_DATES[dkOf(day)]||'';
+          const lbl=NO_CLASS_DATES[dkOf(day)]||(dkOf(day)>='2027-01-01'?'겨울방학':'');
           return `<td style="border:1.5px solid #fff;background:#F1EFEA;text-align:center;border-radius:8px;color:#9A9488;font-size:10px;line-height:1.6;padding:6px 3px;"><b style="font-size:11px;color:#8A8478;">수업 없음</b><br><span style="font-size:8px;">${lbl}</span></td>`;
         }
         const dashCell=`<td style="border:1.5px solid #fff;background:#FAFAF8;text-align:center;border-radius:8px;color:#CCC;font-size:13px;">—</td>`;
@@ -3138,7 +3311,7 @@ function renderTimetableSemester(){
         const robotA = typeof ROBOT_A!=='undefined'&&ROBOT_A.has(nm);
         const robotB = typeof ROBOT_B!=='undefined'&&ROBOT_B.has(nm);
         function pick(day, per){
-          if(NO_CLASS_DATES[dkOf(day)]) return offCell(day);
+          if(NO_CLASS_DATES[dkOf(day)] || dkOf(day)>='2027-01-01') return offCell(day);   // 1/1부터 겨울방학 — 학기 수업 없음
           const _dk=dkOf(day);
           if(s.grade===2 && (_dk==='2026-08-20'||_dk==='2026-08-21')){
             // 2-2 특별 변경: 8/20 목 [방송댄스, 영어회화(2-3 합반)] · 8/21 금 2교시 창의활동
@@ -4169,6 +4342,8 @@ function logout(){ clearChild(); STATE.child=null; STATE.screen="login"; STATE.s
 window.addEventListener("DOMContentLoaded",()=>{
   const saved=loadChild();
   if(saved){ STATE.child=saved; STATE.screen="home"; }
+  // 안내장 QR: 주소 뒤에 ?winter (또는 #winter) 가 붙어 있으면 로그인 없이 겨울방학 시간표 화면부터 연다
+  if(/[?&#]winter\b/.test(location.search+location.hash) && winterPubOn()){ STATE.screen="winterpub"; STATE._wpTop=true; }
   render();
 });
 </script>
