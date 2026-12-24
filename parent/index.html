@@ -2806,6 +2806,47 @@ const WINTER_AS = [  // 3~6학년 방과후 13강좌 (겨울방학 운영 계획
   {s:'바이올린',n:'이가은',d:['금'],t:[['A반','09:10~09:50'],['B반','10:00~10:40']],p:'본동 3층 다목적실',m:''},
   {s:'도자공예',n:'최대성',d:['금'],t:WINTER_AS_STD3,p:'3동 1층 과학실 2',m:''},
 ];
+// 겨울방학 방과후 학생별 수강 강좌·분반 — "학년-반-이름": [[강좌, 반, 요일(비우면 그 강좌의 모든 요일)], ...]
+//   예) "3-1-홍길동": [["음악줄넘기","A","월·목"],["음악줄넘기","B","금"],["도자공예","B"]]
+const WINTER_AS_MINE = {"3-1-김다엘":[["사물놀이",""],["창의미술",""],["도자공예","C"]],"3-1-김민채":[["음악줄넘기","C"],["토탈공예","B"]],"3-1-백성현":[["음악줄넘기","B"],["보드게임","A"],["창의미술",""],["칼라클레이","A"]],"3-1-이민혁":[["배드민턴","A"],["도자공예","B"]],"3-1-장아린":[["음악줄넘기","C"],["토탈공예","B"]],"3-1-차승우":[["배드민턴","A"],["도자공예","B"]],"3-1-최라현":[["영어회화","A"],["배드민턴","A"]],"3-1-태우진":[["배드민턴","B"],["토탈공예","A"],["도자공예","A"]],"3-2-구도준":[["배드민턴","B"]],"3-2-김채은":[["영어회화","B"],["보드게임","C"],["사물놀이",""],["배드민턴","C"],["칼라클레이","B"],["방송댄스","B"]],"3-2-김하운":[["배드민턴","B"]],"3-2-노현준":[["배드민턴","B"]],"3-2-배수지":[["음악줄넘기","B"],["사물놀이",""],["토탈공예","B"]],"3-2-이동건":[["배드민턴","C"]],"3-2-정고은":[["음악줄넘기","A"],["보드게임","A"],["사물놀이",""],["토탈공예","A"],["칼라클레이","B"]],"3-2-진재연":[["영어회화","A"],["배드민턴","B"],["칼라클레이","A"]],"3-2-한태경":[["배드민턴","C"],["창의미술",""],["주산암산","A"]],"3-3-김태린":[["배드민턴","B"]],"3-3-김희준":[["배드민턴","B"],["토탈공예","C"]],"3-3-백서윤":[["음악줄넘기","B"],["보드게임","A"],["도자공예","A"]],"3-3-심지호":[["음악줄넘기","B"]],"3-3-이서준":[["영어회화","A"],["보드게임","A"],["칼라클레이","A"],["바이올린","A"]],"3-3-이혜인":[["음악줄넘기","B"],["바이올린","A"],["방송댄스","A"]],"3-3-최다희":[["보드게임","B"],["방송댄스","B"],["주산암산","B"]],"3-3-홍시온":[["음악줄넘기","C"]],"4-1-곽민준":[["배드민턴","A"],["배드민턴","B"]],"4-1-이민주":[["배드민턴","A"]],"4-1-이태양":[["음악줄넘기","C"]],"4-1-임서진":[["음악줄넘기","C"],["도자공예","B"]],"4-1-정래인":[["음악줄넘기","A"]],"4-1-최서준":[["배드민턴","A"]],"4-1-홍예린":[["음악줄넘기","C"]],"4-2-강지율":[["토탈공예","A"],["칼라클레이","A"],["도자공예","A"]],"4-2-김아린":[["음악줄넘기","A"]],"4-2-박은찬":[["바이올린","B"]],"4-3-김승아":[["토탈공예","A"],["도자공예","A"]],"4-3-문예담":[["보드게임","C"],["배드민턴","A"],["주산암산","A"]],"4-3-박시윤":[["보드게임","C"],["배드민턴","A"]],"4-3-박하율":[["토탈공예","B"],["방송댄스","A"]],"4-3-신동빈":[["배드민턴","A"]],"4-3-이제이":[["배드민턴","A"],["토탈공예","B"],["주산암산","B"]],"4-3-조연서":[["영어회화","A"],["음악줄넘기","A"],["도자공예","B"]],"4-3-차은우":[["배드민턴","A"],["도자공예","B"]],"4-4-박신우":[["음악줄넘기","B"],["창의미술",""],["중국어","A"],["방송댄스","B"]],"4-4-엄아인":[["배드민턴","B"],["토탈공예","C"],["방송댄스","A"]],"4-4-이유찬":[["음악줄넘기","A"],["보드게임","A"],["창의미술",""]],"4-4-이지승":[["영어회화","B"],["배드민턴","C"]],"4-4-최이준":[["음악줄넘기","C"],["보드게임","C"],["토탈공예","C"]],"5-1-이지민":[["영어회화","B"],["방송댄스","B"]],"5-2-홍해성":[["영어회화","A"],["보드게임","A"],["칼라클레이","A"],["도자공예","A"]],"5-3-노소담":[["방송댄스","B"],["도자공예","B"]],"5-3-백승렬":[["보드게임","B"],["칼라클레이","A"],["도자공예","B"]],"5-3-이아진":[["방송댄스","B"]],"5-3-이태은":[["음악줄넘기","C"],["방송댄스","B"]],"5-4-김하늘":[["배드민턴","C"],["중국어","A"],["바이올린","B"]]};   // 출처: 2026년 겨울방학 중 맞춤형,돌봄,방과후 신청자 명단(최종).xlsx (12/1 이음톡) · 로그인 계정이 있는 학생만 · 폐강(로봇과학·창의책놀이·중국어 B반) 제외
+function winterAsMine(s){ return (s && WINTER_AS_MINE[`${s.grade}-${s.cls}-${(s.name||'').trim()}`]) || []; }
+// 가로 요일 × 세로 시간 주간 표 (그 학생이 듣는 강좌·반만)
+function winterAsGrid(my){
+  const DAYS5=['월','화','수','목','금'];
+  const ROWS=[['1교시','09:10','09:50'],['2교시','10:00','10:40'],['3교시','10:50','11:30'],['4교시','11:40','12:20']];
+  const rowOf=(st)=>({'09:00':0,'09:10':0,'09:50':1,'10:00':1,'10:40':2,'10:50':2,'11:40':3})[st];
+  const short=(pl)=>String(pl||'').replace(/^\d동 \d층 /,'').replace(/^본동 \d층 /,'');
+  const grid=ROWS.map(()=>DAYS5.map(()=>[])); const miss=[];
+  my.forEach(([name,ab,days])=>{
+    const a=WINTER_AS.find(x=>x.s===name); if(!a){ miss.push(name); return; }
+    const yeon=a.t[0][0]==='연강';
+    const slot=yeon ? a.t[0] : a.t.find(([l])=>l.startsWith((ab||'')+'반'));
+    if(!slot){ miss.push(name+(ab?' '+ab+'반':'')); return; }
+    const r=rowOf(slot[1].slice(0,5)); if(r==null){ miss.push(name); return; }
+    const dl=(days?String(days).split(/[·,\s]+/):a.d).filter(d=>a.d.includes(d));
+    dl.forEach(d=>(yeon?[0,1]:[r]).forEach(rr=>grid[rr][DAYS5.indexOf(d)].push({name, ab:yeon?'':ab, time:slot[1], place:a.p, yeon})));
+  });
+  const used=ROWS.map((_,r)=>grid[r].some(c=>c.length));
+  const spanAt=(c)=>grid[0][c].length===1 && grid[1][c].length===1 && grid[0][c][0].yeon && grid[1][c][0].yeon && grid[0][c][0].name===grid[1][c][0].name;
+  const item=(it)=>{ const [bg,ink]=TT_SUBJ_COLOR[it.name]||['#E3F3F1','#0F5C55'];
+    return `<div style="background:${bg};border-radius:8px;padding:6px 2px;margin:1px 0;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;">
+      <b style="display:block;font-size:11.5px;line-height:1.25;color:${ink};word-break:keep-all;">${it.name}</b>
+      ${it.ab?`<span style="display:block;font-size:9.5px;font-weight:900;color:${ink};margin-top:2px;">${it.ab}반</span>`:''}
+      <span style="display:block;font-size:8.5px;font-weight:800;color:${ink};opacity:.85;margin-top:2px;">${it.time.replace('~','~<wbr>')}</span>
+      <span style="display:block;font-size:8.5px;font-weight:700;color:${ink};opacity:.7;margin-top:2px;line-height:1.2;word-break:keep-all;">${short(it.place)}</span></div>`; };
+  const td=(inner,span)=>`<td ${span?'rowspan="2"':''} style="border:1.5px solid #fff;padding:0;text-align:center;vertical-align:top;height:1px;">${inner||'<div style="background:#FAFAF8;border-radius:8px;height:100%;min-height:54px;display:flex;align-items:center;justify-content:center;color:#CCC;font-size:13px;">—</div>'}</td>`;
+  const body=ROWS.map(([n,st,en],r)=>{ if(!used[r]) return '';
+    const cells=DAYS5.map((d,c)=>{
+      if(r===1 && spanAt(c)) return '';   // 위 칸 연강이 이어짐
+      return td(grid[r][c].map(item).join(''), r===0 && spanAt(c));
+    }).join('');
+    return `<tr><td style="text-align:center;padding:4px 0;font-size:9px;font-weight:800;color:#667;line-height:1.35;"><b style="font-size:11px;color:#333;">${n}</b><br>${st}<br>~${en}</td>${cells}</tr>`; }).join('');
+  return `<div style="background:#fff;border:1px solid #eee;border-radius:13px;padding:10px 8px 8px;margin-bottom:11px;">
+    <div style="font-size:12.5px;font-weight:900;color:#0F766E;margin:0 4px 7px;">📋 우리 아이 주간 시간표 <span style="font-weight:700;color:#889;font-size:10.5px;">· 매주 같은 요일 같은 수업</span></div>
+    <table style="width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;">
+      <tr><th style="width:44px;"></th>${DAYS5.map(d=>`<th style="background:#0F766E;color:#fff;border-radius:8px;border:1.5px solid #fff;padding:6px 0;font-size:12.5px;font-weight:900;">${d}</th>`).join('')}</tr>${body}</table>
+    ${miss.length?`<div style="font-size:11px;color:#B45309;margin:7px 4px 0;line-height:1.6;">※ 표에 넣지 못한 강좌: ${miss.join(', ')} — 늘봄지원실로 문의해 주세요.</div>`:''}</div>`;
+}
 function winterPubOn(){ return todayKey() <= "2027-02-12"; }
 function wpSet(k,v){ STATE[k]=v; render(); }
 // 로그인한 학생에게 보여 줄 겨울방학 화면 종류: 'course'(맞춤형 코스 · 시간표 탭) · 'mine'(전용 화면) · ''(해당 없음)
@@ -2836,14 +2877,18 @@ function renderWinterMine(){
   const AC = '#0F766E';
   const chip = (on,label,js)=>`<button onclick="${js}" style="flex-shrink:0;border:1.5px solid ${on?AC:'#D8DEE8'};background:${on?AC:'#fff'};color:${on?'#fff':'#3A4658'};border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit;white-space:nowrap;">${label}</button>`;
   const chips = DAYS5.concat(['전체']).map(d=>chip(d===dsel,d==='전체'?'전체 강좌':d+'요일',`wpSet('wpDay','${d}')`)).join('');
-  const list = WINTER_AS.filter(a=>dsel==='전체'||a.d.includes(dsel));
+  const my = winterAsMine(s);
+  const myOf = (a)=>my.filter(m=>m[0]===a.s);
+  const list = my.length ? WINTER_AS.filter(a=>myOf(a).length) : WINTER_AS.filter(a=>dsel==='전체'||a.d.includes(dsel));
   const card = (a)=>`<div style="background:#fff;border:1px solid #eee;border-radius:13px;padding:12px 13px;margin-bottom:9px;">
       <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
         <span style="font-size:15.5px;font-weight:900;color:#12332F;">${a.s}</span>
         <span style="font-size:11.5px;color:#6B7785;font-weight:700;">${a.n} 선생님</span>
         <span style="margin-left:auto;font-size:11px;font-weight:900;color:${AC};background:#E3F3F1;border-radius:999px;padding:2px 9px;">${a.d.join('·')}요일</span>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">${a.t.map(([l,t])=>`<span style="background:#F1F7F6;border:1px solid #CFE4E1;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:800;color:#12332F;"><span style="color:${AC};">${l}</span> ${t}</span>`).join('')}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">${(my.length && a.t[0][0]!=='연강'
+          ? myOf(a).map(([,ab,days])=>{ const sl=a.t.find(([l])=>l.startsWith((ab||'')+'반')); return sl?[(days?days+' ':'')+sl[0], sl[1]]:null; }).filter(Boolean)
+          : a.t).map(([l,t])=>`<span style="background:#F1F7F6;border:1px solid #CFE4E1;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:800;color:#12332F;"><span style="color:${AC};">${l}</span> ${t}</span>`).join('')}</div>
       ${mapPlace(a.p)}
       ${a.m?`<div style="font-size:11.5px;color:#556;margin-top:2px;">🎒 준비물: ${a.m}</div>`:''}
     </div>`;
@@ -2855,17 +2900,19 @@ function renderWinterMine(){
   </div>
   <div style="padding:14px 14px 110px;">
     <div style="background:#EEF4FB;border:1.5px solid #B9CDE4;border-radius:12px;padding:11px 13px;margin-bottom:11px;font-size:12px;line-height:1.8;color:#1F3864;">
-      ⏰ <b>신청한 강좌의 반(A·B·C) 시간</b>에 맞춰 수업 장소로 등교해 주세요 · 수업은 40분입니다.<br>
+      ⏰ <b>${my.length?'표에 적힌 시간':'신청한 강좌의 반(A·B·C) 시간'}</b>에 맞춰 수업 장소로 등교해 주세요 · 수업은 40분입니다.<br>
       🕘 영어회화는 <b>09:00</b>에 시작합니다 · 연강(사물놀이·창의미술)은 09:10~10:40에 이어서 수업합니다.<br>
       ${VAC_COMMON_NOTICE}<br>
       🚫 컴퓨터·로봇과학·창의책놀이는 겨울방학에 운영하지 않습니다.</div>
+    ${my.length ? `${winterAsGrid(my)}
+    <div style="font-size:12.5px;font-weight:900;color:${AC};margin:2px 4px 8px;">📍 강좌별 자세히 보기 · ${list.length}강좌</div>` : `
     <div style="font-size:12px;font-weight:900;color:#3A4658;margin:2px 2px 7px;">요일을 고르세요</div>
     <div style="display:flex;gap:7px;overflow-x:auto;padding-bottom:10px;-webkit-overflow-scrolling:touch;">${chips}</div>
-    <div style="font-size:16px;font-weight:900;color:${AC};margin:4px 2px 9px;">${dsel==='전체'?'전체 강좌':dsel+'요일'} · ${list.length}강좌</div>
+    <div style="font-size:16px;font-weight:900;color:${AC};margin:4px 2px 9px;">${dsel==='전체'?'전체 강좌':dsel+'요일'} · ${list.length}강좌</div>`}
     ${list.map(card).join('')}
     ${winterMapBtn('2px 0 11px')}
     <div style="background:#FFF6E8;border:1.5px dashed #E8A94A;border-radius:12px;padding:11px 13px;font-size:11.5px;color:#6B4E00;line-height:1.8;">
-      우리 아이가 신청한 강좌와 반은 신청 때 받은 안내를 확인해 주세요 · 결석할 때는 늘봄지원실에 꼭 알려 주세요.<br>📞 늘봄지원실 <a href="tel:033-571-5300" style="color:#6B4E00;font-weight:900;">033-571-5300</a>
+      ${my.length?'내용이 신청한 것과 다르거나 결석할 때는':'우리 아이가 신청한 강좌와 반은 신청 때 받은 안내를 확인해 주세요 · 결석할 때는'} 늘봄지원실에 꼭 알려 주세요.<br>📞 늘봄지원실 <a href="tel:033-571-5300" style="color:#6B4E00;font-weight:900;">033-571-5300</a>
     </div>
   </div>`;
 }
@@ -2876,6 +2923,7 @@ function getSummerDcRoom(name){
   return null;
 }
 function getSummerCourse(s){
+  if(!s || s._asOnly===true) return null;   // 3~6학년 방과후 계정은 맞춤형·돌봄 코스 없음 (1·2학년 돌봄 학생과 이름이 같아도 섞이지 않게)
   const key=s.clsKey+'|'+s.name.trim();
   if(SUMMER_COURSE_OF[key]) return {course:SUMMER_COURSE_OF[key]};
   const room=getSummerDcRoom(s.name);
