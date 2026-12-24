@@ -1957,13 +1957,13 @@ if(!STATE.summerCourse || !SUMMER_COURSES.some(c=>c.course===STATE.summerCourse)
 // ─── 겨울방학 3D 지도 (jeongra-winter-2026.netlify.app) — 장소를 누르면 그 교실로 바로 열림 ───
 const WINTER_MAP_URL = "https://jeongra-winter-2026.netlify.app/";
 function winterMapOn(){ return todayKey() <= "2027-02-12"; }
-const WINTER_MAP_ROOMS = [['과학실2','science2'],['과학실1','science1'],['나리실','nari'],['다목적강당','hall'],['다목적실','multi'],['늘봄교실1','neul1'],['늘봄교실2','neul2'],['전담교실1','special1'],['전담교실2','special2'],['영어체험실','english'],['돌봄교실1','care1'],['돌봄교실2','care2']];
+const WINTER_MAP_ROOMS = [['슬기관2','슬기관2'],['슬기관1','체육관'],['체육관','체육관'],['과학실2','science2'],['과학실1','science1'],['나리실','nari'],['다목적강당','hall'],['다목적실','multi'],['늘봄교실1','neul1'],['늘봄교실2','neul2'],['전담교실1','special1'],['전담교실2','special2'],['영어체험실','english'],['돌봄교실1','care1'],['돌봄교실2','care2']];
 function winterMapRoom(place){
   const p=String(place||'').replace(/\s+/g,'');
   const f=WINTER_MAP_ROOMS.find(([k])=>p.includes(k));
   return f?f[1]:'';
 }
-function openWinterMap(room){ window.open(WINTER_MAP_URL+(room?'?room='+room:''),'_blank'); }
+function openWinterMap(room){ window.open(WINTER_MAP_URL+(room?'?room='+encodeURIComponent(room):''),'_blank'); }
 function winterMapChip(place){
   return winterMapOn()?` <span onclick="event.stopPropagation();openWinterMap('${winterMapRoom(place)}')" style="display:inline-block;font-size:10.5px;font-weight:900;color:#1F3864;background:#E1EAF6;border-radius:999px;padding:2px 9px;margin-left:4px;cursor:pointer;white-space:nowrap;">🗺️ 지도 ›</span>`:'';
 }

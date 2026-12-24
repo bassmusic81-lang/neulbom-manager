@@ -2765,14 +2765,14 @@ const VAC_COMMON_NOTICE = "📅 <b>2/8(월)·2/9(화)</b> 설 연휴·대체공�
 const WINTER_MAP_URL = "https://jeongra-winter-2026.netlify.app/";
 function winterMapOn(){ return todayKey() <= "2027-02-12"; }
 // 장소 이름 → 지도 사이트의 교실 값 (지도 주소 뒤에 ?room=값 으로 붙임 · 지도에 없는 장소는 첫 화면)
-const WINTER_MAP_ROOMS = [['과학실2','science2'],['과학실1','science1'],['나리실','nari'],['다목적강당','hall'],['다목적실','multi'],['늘봄교실1','neul1'],['늘봄교실2','neul2'],['전담교실1','special1'],['전담교실2','special2'],['영어체험실','english'],['돌봄교실1','care1'],['돌봄교실2','care2']];
+const WINTER_MAP_ROOMS = [['슬기관2','슬기관2'],['슬기관1','체육관'],['체육관','체육관'],['과학실2','science2'],['과학실1','science1'],['나리실','nari'],['다목적강당','hall'],['다목적실','multi'],['늘봄교실1','neul1'],['늘봄교실2','neul2'],['전담교실1','special1'],['전담교실2','special2'],['영어체험실','english'],['돌봄교실1','care1'],['돌봄교실2','care2']];
 function winterMapRoom(place){
   const p=String(place||'').replace(/\s+/g,'');
   if(/^운동장/.test(p)) return '';
   const f=WINTER_MAP_ROOMS.find(([k])=>p.includes(k));
   return f?f[1]:'';
 }
-function winterMapUrl(room){ return WINTER_MAP_URL+(room?'?room='+room:''); }
+function winterMapUrl(room){ return WINTER_MAP_URL+(room?'?room='+encodeURIComponent(room):''); }
 function openWinterMap(room){ window.open(winterMapUrl(room),'_blank'); }
 // 시간표의 수업 장소 줄 — 누르면 겨울방학 수업 지도가 열림 (지도 표시 기간이 지나면 글자만)
 function mapPlace(place, col){
@@ -2797,7 +2797,7 @@ const WINTER_AS = [  // 3~6학년 방과후 13강좌 (겨울방학 운영 계획
   {s:'음악줄넘기',n:'김권일',d:['월','목','금'],t:WINTER_AS_STD3,p:'슬기관 2',m:'줄넘기·운동화'},
   {s:'보드게임',n:'이혜진',d:['화'],t:WINTER_AS_STD3,p:'1동 1층 영어체험실',m:'필기도구'},
   {s:'사물놀이',n:'김지수',d:['화'],t:[['연강','09:10~10:40']],p:'슬기관 2',m:''},
-  {s:'배드민턴',n:'권순규',d:['수','목','금'],t:WINTER_AS_STD3,p:'슬기관 1',m:'라켓·운동화'},
+  {s:'배드민턴',n:'권순규',d:['수','목','금'],t:WINTER_AS_STD3,p:'슬기관 1(체육관)',m:'라켓·운동화'},
   {s:'창의미술',n:'전은정',d:['수'],t:[['연강','09:10~10:40']],p:'1동 1층 영어체험실',m:''},
   {s:'토탈공예',n:'김영애',d:['수'],t:WINTER_AS_STD3,p:'3동 1층 과학실 2',m:''},
   {s:'칼라클레이',n:'송현주',d:['목'],t:WINTER_AS_STD3,p:'3동 1층 과학실 2',m:''},
