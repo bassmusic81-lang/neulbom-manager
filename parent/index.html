@@ -1883,6 +1883,8 @@ const KO2EN = [
   ["2학기 맞춤형 프로그램은 8/20(목)부터 시작합니다.","2nd semester programs start Thu, Aug 20."],
   ["시간표 탭에서 2학기 확정 시간표를 미리 확인하실 수 있습니다.","Check the confirmed timetable in the Timetable tab."],
   ["겨울방학 늘봄학교 안내","Winter Break Notice"],
+  ["겨울방학 결석 신청","Winter Break Absence Report"],
+  ["결석·조퇴는 구글 폼으로 미리 알려 주세요","Please report absences in advance via Google Form"],
   ["맞춤형 프로그램 결석 신청","Absence Report (Programs)"],
   ["구글폼으로 결석 사유를 미리 제출해주세요","Please submit the absence form in advance"],
   ["의 시간표","'s Timetable"],
@@ -2579,7 +2581,7 @@ function renderHome(){
     </div>
     ${isDcOnly?'':`
     <!-- 결석 신청 배너 (맞춤형만) -->
-    <div class="absence-banner" onclick="window.open('https://docs.google.com/forms/d/e/1FAIpQLScndihUuYMWSAQRb9qGUPQRQHQUqKS7lGK7H-krm_i4Ijq5Bg/viewform?usp=header','_blank')">
+    <div class="absence-banner" onclick="window.open(ABSENCE_FORM_URL,'_blank')">
       <span style="font-size:20px;">📝</span>
       <div class="ab-text">
         <div class="ab-title">맞춤형 프로그램 결석 신청</div>
@@ -2710,7 +2712,7 @@ function renderHome(){
           ⛄ <b>겨울방학 늘봄학교 안내</b><br>
           2학기 늘봄 운영이 종료되었습니다.<br>
           <b>1/4(월)~2/12(금) 겨울방학 맞춤형 프로그램</b>을 운영합니다.<br>
-          <b>시간표 탭</b>에서 우리 아이 방학 시간표(요일·교시·장소)를 확인해 주세요.</div>
+          <b>시간표 탭</b>에서 우리 아이 방학 시간표(요일·교시·장소)를 확인해 주세요.${winterAbsenceBtn(s,'11px 0 0')}</div>
       </div>`:""}
       ${_preSem2?`
       <div class="card" style="border:1.5px solid #B9CDE4;background:#F4F8FD;">
@@ -2821,6 +2823,15 @@ function mapPlace(place, col){
   return `<div onclick="event.stopPropagation();openWinterMap('${winterMapRoom(place)}')" style="display:flex;align-items:center;gap:7px;font-size:11.5px;color:${col||'#556'};margin-top:2px;padding:3px 0;cursor:pointer;">
     <span>📍 <span style="text-decoration:underline;text-underline-offset:2px;">${place}</span></span>
     <span style="flex-shrink:0;font-size:10.5px;font-weight:900;color:#1F3864;background:#E1EAF6;border-radius:999px;padding:2px 8px;">🗺️ 지도 ›</span></div>`;
+}
+// 결석 신청 구글 폼 (1·2학년 맞춤형·돌봄 · 폼의 학년 선택이 1·2학년뿐이라 3~6학년 방과후 화면에는 넣지 않는다)
+const ABSENCE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScndihUuYMWSAQRb9qGUPQRQHQUqKS7lGK7H-krm_i4Ijq5Bg/viewform?usp=header';
+function winterAbsenceBtn(s, mg){
+  if(!s || s.grade>2 || s._asOnly===true || todayKey() > "2027-02-12") return '';
+  return `<div onclick="window.open(ABSENCE_FORM_URL,'_blank')" style="margin:${mg||'0 0 12px'};background:#B71C1C;border-radius:14px;padding:13px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,0.12);">
+    <span style="font-size:22px;">📝</span>
+    <div style="flex:1;"><div style="color:#fff;font-size:14px;font-weight:900;">겨울방학 결석 신청</div><div style="color:rgba(255,255,255,0.85);font-size:11.5px;margin-top:2px;">결석·조퇴는 구글 폼으로 미리 알려 주세요</div></div>
+    <span style="color:rgba(255,255,255,0.7);font-size:16px;">›</span></div>`;
 }
 function winterMapBtn(mg){
   if(todayKey() > "2027-02-12") return '';
@@ -3082,6 +3093,7 @@ function renderSummerTimetable(s, sum, preview){
     <div style="background:#EEF4FB;border:1.5px solid #B9CDE4;border-radius:12px;padding:11px 13px;margin-bottom:11px;font-size:12px;line-height:1.8;color:#1F3864;">${notes.join('<br>')}</div>
     ${winterGrid(sum.course)}
     ${winterMapBtn('0 0 11px')}
+    ${winterAbsenceBtn(s,'0 0 11px')}
     <div style="font-size:12.5px;font-weight:900;color:${cc};margin:2px 4px 8px;">📍 요일별 자세히 보기</div>
     ${['월','화','수','목','금'].map(dayCard).join('')}
     <div style="background:#FFF6E8;border:1.5px dashed #E8A94A;border-radius:12px;padding:11px 13px;font-size:11.5px;color:#6B4E00;line-height:1.8;">
